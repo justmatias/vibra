@@ -1,5 +1,3 @@
-import contextlib
-
 from pydantic import BaseModel, ConfigDict
 
 from vibra.domain import LLMProvider, SavedTrack
@@ -39,17 +37,18 @@ class TrackAnalysisService(BaseModel):
         """
 
     async def analyze_track(self, saved_track: SavedTrack, lyrics: str) -> str | None:
-        with contextlib.suppress(Exception):
-            prompt = self._build_analysis_prompt(saved_track, lyrics)
-            log(f"Prompt: {prompt}", LogLevel.DEBUG)
+        prompt = self._build_analysis_prompt(saved_track, lyrics)
+        log(f"Prompt: {prompt}", LogLevel.DEBUG)
+        try:
             vibe_description = await self.llm_client.generate(prompt)
+        except Exception as e:  # noqa: BLE001
             log(
-                f"Generated vibe description for: {saved_track.track.name}",
-                LogLevel.INFO,
+                f"Failed to generate vibe description for: {saved_track.track.name}: {e}",
+                LogLevel.WARNING,
             )
-            return vibe_description
+            return None
         log(
-            f"Failed to generate vibe description for: {saved_track.track.name}",
-            LogLevel.WARNING,
+            f"Generated vibe description for: {saved_track.track.name}",
+            LogLevel.INFO,
         )
-        return None
+        return vibe_description

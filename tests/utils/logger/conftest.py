@@ -1,17 +1,6 @@
-from collections.abc import Generator
-
 import pytest
 
-from vibra.utils import LogLevel, get_logger
-
-
-@pytest.fixture
-def capture_logs() -> Generator[list[str]]:
-    logger = get_logger()
-    output = []
-    handler_id = logger.add(output.append)
-    yield output
-    logger.remove(handler_id)
+from vibra.utils import LogLevel
 
 
 @pytest.fixture(
