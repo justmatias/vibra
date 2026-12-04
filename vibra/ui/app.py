@@ -7,7 +7,7 @@ import asyncio
 
 import streamlit as st
 
-from vibra.domain import SpotifyUser
+from vibra.domain import OAuthToken
 from vibra.injections import container
 from vibra.utils import Settings
 
@@ -28,10 +28,12 @@ from .config import (
 )
 
 
-def handle_oauth_callback() -> str | None:
-    """Handle OAuth callback and extract authorization code."""
-    query_params = st.query_params
-    return query_params.get("code")
+def start_session(token: OAuthToken) -> None:
+    """Store the token and the Spotify user it belongs to in the session."""
+    st.session_state.authenticated = True
+    st.session_state.access_token = token.access_token
+    client = container.infrastructure.spotify_client(access_token=token.access_token)
+    st.session_state.user = asyncio.run(client.current_user())
 
 
 def authenticate_with_code(code: str) -> None:
@@ -40,35 +42,22 @@ def authenticate_with_code(code: str) -> None:
         auth_manager = container.infrastructure.spotify_auth_manager()
         token = asyncio.run(auth_manager.exchange_code(code))
         if token:
-            st.session_state.authenticated = True
-            st.session_state.access_token = token.access_token
-
-            client = container.infrastructure.spotify_client(
-                access_token=token.access_token
-            )
-            st.session_state.user = asyncio.run(client.current_user())
-
+            start_session(token)
             st.query_params.clear()
             st.rerun()
         else:
             st.error("❌ Authentication failed. Please try again.")
 
 
-def check_cached_token() -> None:
-    """Check for and restore cached authentication token."""
+def restore_cached_session() -> None:
+    """Start a session from the cached token, if there is one."""
     auth_manager = container.infrastructure.spotify_auth_manager()
     token = asyncio.run(auth_manager.cached_token())
     if token:
-        st.session_state.authenticated = True
-        st.session_state.access_token = token.access_token
-
-        client = container.infrastructure.spotify_client(
-            access_token=token.access_token
-        )
-        st.session_state.user = asyncio.run(client.current_user())
+        start_session(token)
 
 
-def render_authenticated_view(user: SpotifyUser) -> None:
+def render_authenticated_view() -> None:
     """Render the authenticated dashboard — full width."""
     # ── Search (always visible, on top) ────────────────────
     render_search_section()
@@ -111,7 +100,7 @@ def app() -> None:
         st.info(
             """
             **Setup Required:**
-            1. Copy `.env.example` to `.env`
+            1. Copy `.env.sample` to `.env`
             2. Add your Spotify API credentials
             3. Restart the application
             """
@@ -119,14 +108,12 @@ def app() -> None:
         render_features()
         return
 
-    # Handle OAuth callback
-    code = handle_oauth_callback()
+    code = st.query_params.get("code")
     if code and not st.session_state.authenticated:
         authenticate_with_code(code)
 
-    # Check for cached token
     if not st.session_state.authenticated:
-        check_cached_token()
+        restore_cached_session()
 
     # Render sidebar (pass user if authenticated)
     user = st.session_state.user if st.session_state.authenticated else None
@@ -134,7 +121,7 @@ def app() -> None:
 
     # Main content
     if st.session_state.authenticated and user:
-        render_authenticated_view(user)
+        render_authenticated_view()
     else:
         render_unauthenticated_view()
 

@@ -1,4 +1,3 @@
-# pylint: disable=too-many-locals
 import asyncio
 
 import pandas as pd
