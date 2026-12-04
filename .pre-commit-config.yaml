@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.25
+    rev: v0.27
     hooks:
       - id: validate-pyproject
 
@@ -17,25 +17,23 @@ repos:
       - id: gitleaks
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 'v0.15.14'
+    rev: 'v0.17.6'
     hooks:
       - id: ruff-check
         name: ruff
         args: ['--fix']
-
   - repo: https://github.com/PyCQA/bandit
     rev: 1.9.4
     hooks:
       - id: bandit
         args: ['-r', '-lll']
-
-  - repo: https://github.com/justmatias/pre-commit-uv-sync
-    rev: v1.0.0
+  - repo: https://github.com/justmatias/hookpin
+    rev: v7.0.2
     hooks:
-      - id: sync-uv-additional-deps
+      - id: hookpin
 
   - repo: https://github.com/pylint-dev/pylint
-    rev: v4.0.5
+    rev: v4.2.0b0
     hooks:
       - id: pylint
         types: [python]
@@ -54,7 +52,7 @@ repos:
           - stamina==26.1.0
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.1.0
+    rev: v2.4.1
     hooks:
       - id: mypy
         additional_dependencies:
@@ -67,6 +65,6 @@ repos:
           - streamlit==1.57.0
           - pytest==9.0.3
           - polyfactory==3.3.0
-          - types-requests==2.32.4.20260107
+          - types-requests==2.33.0.20261030
           - stamina==26.1.0
           - dependency-injector==4.49.0

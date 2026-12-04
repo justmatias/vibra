@@ -1,0 +1,24 @@
+name: Pre-commit autoupdate
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-hooks:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/setup-python-env
+        with:
+          python-version: '3.13'
+      - uses: ./.github/actions/update-hooks
+        with:
+          branch: main
