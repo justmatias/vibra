@@ -38,17 +38,27 @@ async def test_analyze_track_builds_prompt_with_track_metadata(
 
 @pytest.mark.asyncio
 async def test_analyze_track_returns_none_on_llm_error(
+    failing_track_analysis_service: TrackAnalysisService,
     sample_saved_track: SavedTrack,
     simple_lyrics: str,
 ) -> None:
-    class ErrorLLMClient:
-        async def generate(self, prompt: str) -> str:  # pylint: disable=no-self-use
-            raise RuntimeError("LLM unavailable")
-
-    service = TrackAnalysisService(llm_client=ErrorLLMClient())
-    result = await service.analyze_track(sample_saved_track, simple_lyrics)
+    result = await failing_track_analysis_service.analyze_track(
+        sample_saved_track, simple_lyrics
+    )
 
     assert result is None
+
+
+@pytest.mark.asyncio
+async def test_analyze_track_logs_failure_reason_when_llm_errors(
+    failing_track_analysis_service: TrackAnalysisService,
+    sample_saved_track: SavedTrack,
+    simple_lyrics: str,
+    capture_logs: list[str],
+) -> None:
+    await failing_track_analysis_service.analyze_track(sample_saved_track, simple_lyrics)
+
+    assert any("LLM unavailable" in line for line in capture_logs)
 
 
 @pytest.mark.asyncio
