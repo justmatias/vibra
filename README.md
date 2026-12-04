@@ -130,7 +130,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 Pull request CI runs the full Rulepack check with the mstack Python and testing packs pinned in `.rulepack.toml` and `rulepack.lock`. Run the same check locally with `uvx rulepack@0.22.0 lint`.
 
-To propose a rule update, change the mstack ref in `.rulepack.toml`, run `uvx rulepack@0.22.0 packs lock`, and include both files in the PR.
+On same-repository PRs, CI checks for newer mstack releases and commits the updated ref and lockfile to the PR branch. Set the repository Actions secret `GH_TOKEN` to a token with write access to contents so CI can push the upgrade and run again on the new commit.
 
 ## 📝 License
 

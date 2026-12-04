@@ -101,6 +101,20 @@ jobs:
         with:
           branch: ${{ github.head_ref }}
 
+  upgrade-rulepack:
+    name: Upgrade Rulepack sources
+    needs: update-hooks
+    concurrency:
+      group: rulepack-upgrade-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.GH_TOKEN || github.token }}
+      - uses: justmatias/rulepack/upgrade@v0
+
   versioning:
     name: Versioning
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
