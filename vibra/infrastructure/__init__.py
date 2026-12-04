@@ -1,4 +1,4 @@
-from .embeddings import OllamaEmbeddingFunction, StubEmbeddingFunction
+from .embeddings import StubEmbeddingFunction
 from .genius import FakeGeniusClient, GeniusClient
 from .llm import FakeLLMClient, LLMClient
 from .spotify import FakeSpotifyClient, SpotifyAuthManager, SpotifyClient
@@ -10,7 +10,6 @@ __all__ = [
     "FakeSpotifyClient",
     "GeniusClient",
     "LLMClient",
-    "OllamaEmbeddingFunction",
     "SpotifyAuthManager",
     "SpotifyClient",
     "StubEmbeddingFunction",

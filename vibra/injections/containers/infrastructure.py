@@ -1,12 +1,12 @@
 """Production infrastructure dependency providers."""
 
 import chromadb
+from chromadb.utils.embedding_functions import OllamaEmbeddingFunction
 from dependency_injector import containers, providers
 
 from vibra.infrastructure import (
     GeniusClient,
     LLMClient,
-    OllamaEmbeddingFunction,
     SpotifyAuthManager,
     SpotifyClient,
     VectorDBRepository,
