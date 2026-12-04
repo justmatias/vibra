@@ -21,10 +21,6 @@ class SpotifyArtist(BaseModel):
     genres: list[str] = Field(default_factory=list)
     model_config = ConfigDict(frozen=True)
 
-    @property
-    def genre_names(self) -> str:
-        return ", ".join(genre for genre in self.genres)
-
 
 class SpotifyAlbum(BaseModel):
     id_: str = Field(alias="id")
@@ -35,11 +31,6 @@ class SpotifyAlbum(BaseModel):
     total_tracks: int
     uri: str
     external_urls: dict[str, str]
-
-    @property
-    def cover_image(self) -> str | None:
-        return self.images[0].url if self.images else None
-
     model_config = ConfigDict(frozen=True)
 
 

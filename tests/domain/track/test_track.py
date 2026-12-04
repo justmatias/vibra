@@ -1,19 +1,4 @@
-from polyfactory.factories.pydantic_factory import ModelFactory
-
-from vibra.domain import (
-    SpotifyAlbum,
-    SpotifyArtist,
-    SpotifyTrack,
-)
-
-
-def test_spotify_album_cover_image(
-    album_with_image: SpotifyAlbum,
-    spotify_album_factory: ModelFactory[SpotifyAlbum],
-) -> None:
-    assert album_with_image.cover_image == "http://example.com/image.jpg"
-    album_empty = spotify_album_factory.build(images=[])
-    assert album_empty.cover_image is None
+from vibra.domain import SpotifyTrack
 
 
 def test_spotify_track_properties(
@@ -23,24 +8,6 @@ def test_spotify_track_properties(
     assert track_with_artists.artist_names == "Artist One, Artist Two"
     assert track_with_artists.spotify_url == "http://spotify.com/track/123"
     assert track_without_spotify_url.spotify_url == ""
-
-
-def test_genre_names_with_multiple_genres(
-    artist_with_multiple_genres: SpotifyArtist,
-) -> None:
-    assert artist_with_multiple_genres.genre_names == "rock, pop, indie"
-
-
-def test_genre_names_with_single_genre(
-    artist_with_single_genre: SpotifyArtist,
-) -> None:
-    assert artist_with_single_genre.genre_names == "jazz"
-
-
-def test_genre_names_with_empty_genres(
-    artist_with_no_genres: SpotifyArtist,
-) -> None:
-    assert artist_with_no_genres.genre_names == ""
 
 
 def test_all_genre_names_from_multiple_artists(

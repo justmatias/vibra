@@ -70,14 +70,6 @@ def test_to_saved_track_maps_nested_structure(
     assert saved_track.track.artists[0].id_ == "artist_123"
 
 
-def test_to_saved_track_album_cover_image(
-    spotify_saved_track_payload: dict[str, Any],
-) -> None:
-    saved_track = to_saved_track(spotify_saved_track_payload)
-
-    assert saved_track.track.album.cover_image == "https://img.example.com/cover.jpg"
-
-
 def test_to_token_maps_all_fields(spotify_token_payload: dict[str, Any]) -> None:
     token = to_token(spotify_token_payload)
 

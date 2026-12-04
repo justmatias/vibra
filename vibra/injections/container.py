@@ -25,7 +25,3 @@ class TestContainer(containers.DeclarativeContainer):
 
     infrastructure = providers.Container(TestInfrastructureContainer)
     services = providers.Container(ServicesContainer, infrastructure=infrastructure)
-
-
-# Keep Container as an alias so existing imports don't break.
-Container = ProductionContainer
