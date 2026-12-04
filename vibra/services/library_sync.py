@@ -1,19 +1,20 @@
 from collections.abc import AsyncGenerator
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
-from vibra.domain import EnrichedTrack, SyncProgress
+from vibra.domain import EnrichedTrack, SyncProgress, VectorStore
 from vibra.utils import LogLevel, log
 
 from .enrichment import EnrichmentService
-from .indexing import IndexingService
 from .track_fetch import TrackFetchService
 
 
 class LibrarySyncService(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
     track_fetch: TrackFetchService
     enrichment: EnrichmentService
-    indexing: IndexingService
+    store: VectorStore
 
     async def sync_library(
         self, limit: int = 20
@@ -32,7 +33,7 @@ class LibrarySyncService(BaseModel):
                 artist_name=saved_track.track.artist_names,
             )
 
-            if await self.indexing.is_indexed(saved_track.track.id_):
+            if await self.store.track_exists(saved_track.track_id):
                 log(
                     f"Skipping '{saved_track.track.name}' — already indexed.",
                     LogLevel.DEBUG,
@@ -40,7 +41,7 @@ class LibrarySyncService(BaseModel):
                 continue
 
             enriched = await self.enrichment.enrich(saved_track)
-            await self.indexing.index(enriched)
+            await self.store.add(enriched)
             yield enriched
 
         log("Library sync completed.", LogLevel.INFO)

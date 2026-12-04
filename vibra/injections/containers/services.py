@@ -2,7 +2,6 @@ from dependency_injector import containers, providers
 
 from vibra.services import (
     EnrichmentService,
-    IndexingService,
     LibrarySyncService,
     SearchService,
     TrackAnalysisService,
@@ -29,16 +28,11 @@ class ServicesContainer(containers.DeclarativeContainer):
         analyzer=track_analysis_service,
     )
 
-    indexing_service = providers.Factory(
-        IndexingService,
-        store=infrastructure.vectordb_repository,
-    )
-
     library_sync_service = providers.Factory(
         LibrarySyncService,
         track_fetch=track_fetch_service,
         enrichment=enrichment_service,
-        indexing=indexing_service,
+        store=infrastructure.vectordb_repository,
     )
 
     search_service = providers.Factory(
