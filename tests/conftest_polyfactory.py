@@ -12,7 +12,6 @@ from vibra.domain import (
     SavedTrack,
     SpotifyAlbum,
     SpotifyArtist,
-    SpotifyImage,
     SpotifyTrack,
     SpotifyUser,
     SyncProgress,
@@ -20,10 +19,6 @@ from vibra.domain import (
 
 
 # Domain: Track factories
-@register_fixture(name="spotify_image_factory")
-class SpotifyImageFactory(ModelFactory[SpotifyImage]): ...
-
-
 @register_fixture(name="spotify_artist_factory")
 class SpotifyArtistFactory(ModelFactory[SpotifyArtist]): ...
 

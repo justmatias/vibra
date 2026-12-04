@@ -22,12 +22,8 @@ class EnrichedTrack(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     @property
-    def saved_track(self) -> SavedTrack:
-        return self.track
-
-    @property
     def track_id(self) -> str:
-        return self.saved_track.track_id
+        return self.track.track_id
 
     @property
     def has_lyrics(self) -> bool:

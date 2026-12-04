@@ -1,6 +1,4 @@
-from datetime import UTC, datetime
-
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class SpotifyUser(BaseModel):
@@ -20,8 +18,5 @@ class OAuthToken(BaseModel):
     expires_at: float
     refresh_token: str | None = None
     scope: str = ""
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
 
     model_config = ConfigDict(frozen=True)

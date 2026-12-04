@@ -4,18 +4,8 @@ from polyfactory.factories.pydantic_factory import ModelFactory
 from vibra.domain import (
     SpotifyAlbum,
     SpotifyArtist,
-    SpotifyImage,
     SpotifyTrack,
 )
-
-
-@pytest.fixture
-def album_with_image(
-    spotify_image_factory: ModelFactory[SpotifyImage],
-    spotify_album_factory: ModelFactory[SpotifyAlbum],
-) -> SpotifyAlbum:
-    image = spotify_image_factory.build(url="http://example.com/image.jpg")
-    return spotify_album_factory.build(images=[image])
 
 
 @pytest.fixture
@@ -40,27 +30,6 @@ def track_without_spotify_url(
     spotify_track_factory: ModelFactory[SpotifyTrack],
 ) -> SpotifyTrack:
     return spotify_track_factory.build(external_urls={})
-
-
-@pytest.fixture
-def artist_with_multiple_genres(
-    spotify_artist_factory: ModelFactory[SpotifyArtist],
-) -> SpotifyArtist:
-    return spotify_artist_factory.build(genres=["rock", "pop", "indie"])
-
-
-@pytest.fixture
-def artist_with_single_genre(
-    spotify_artist_factory: ModelFactory[SpotifyArtist],
-) -> SpotifyArtist:
-    return spotify_artist_factory.build(genres=["jazz"])
-
-
-@pytest.fixture
-def artist_with_no_genres(
-    spotify_artist_factory: ModelFactory[SpotifyArtist],
-) -> SpotifyArtist:
-    return spotify_artist_factory.build(genres=[])
 
 
 @pytest.fixture
