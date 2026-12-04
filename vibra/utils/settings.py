@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import dotenv_values, load_dotenv
-from polyfactory.factories.pydantic_factory import ModelFactory
 from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -86,23 +85,24 @@ class AppSettings(BaseSettings):
         return self.DATA_DIR / "cache"
 
 
-class AppSettingsFactory(ModelFactory[AppSettings]):
-    __model__ = AppSettings
-    __use_defaults__ = True
-
-
 def get_settings() -> AppSettings:
     load_dotenv(override=True)
     environment = os.getenv("ENVIRONMENT", "testing").lower()
 
     def load_test_settings() -> AppSettings:
+        # polyfactory is a dev dependency, so a production install must never import it.
+        from polyfactory.factories.pydantic_factory import (  # pylint: disable=import-outside-toplevel
+            ModelFactory,
+        )
+
         log("Loading test settings...")
         overrides = {k: v for k, v in dotenv_values(".env").items() if v}
         log(
             f"Overriding factory values from .env: {list(overrides.keys())}",
             LogLevel.WARNING,
         )
-        return AppSettingsFactory.build(**overrides)  # type: ignore[arg-type]
+        factory = ModelFactory.create_factory(AppSettings, __use_defaults__=True)
+        return factory.build(**overrides)
 
     def load_production_settings() -> AppSettings:  # pragma: no cover
         log("Loading production settings...")
