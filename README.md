@@ -126,6 +126,12 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
+## Rule checks
+
+Pull request CI runs the full Rulepack check with the mstack Python and testing packs pinned in `.rulepack.toml` and `rulepack.lock`. Run the same check locally with `uvx rulepack@0.22.0 lint`.
+
+To propose a rule update, change the mstack ref in `.rulepack.toml`, run `uvx rulepack@0.22.0 packs lock`, and include both files in the PR.
+
 ## 📝 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.

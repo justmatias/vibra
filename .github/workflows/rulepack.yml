@@ -1,0 +1,22 @@
+name: Rulepack
+
+on:
+  pull_request:
+    branches: ['main']
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Rulepack lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.12.3'
+          python-version: '3.13'
+      - run: uvx rulepack@0.22.0 lint

@@ -68,3 +68,8 @@ repos:
           - types-requests==2.33.0.20261030
           - stamina==26.1.0
           - dependency-injector==4.49.0
+  - repo: https://github.com/justmatias/rulepack
+    rev: v0.22.0
+    hooks:
+      - id: rulepack-lint
+      - id: rulepack-rules

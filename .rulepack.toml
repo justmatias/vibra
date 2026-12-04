@@ -1,0 +1,16 @@
+packs = ["mstack/python-core", "mstack/testing"]
+
+[sources.mstack]
+git = "https://github.com/justmatias/mstack"
+ref = "v9.0.0"
+
+[pack_overrides]
+disable = [
+  # Adopt the packs without renaming the existing test suite and its pytest node IDs.
+  "test-name-has-when-condition",
+  # Keep existing module-level documentation.
+  "no-module-docstring",
+  # Keep existing module-local test helpers and fixtures near their callers.
+  "test-module-has-only-tests",
+  "no-fixture-in-test-module",
+]
