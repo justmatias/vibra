@@ -825,7 +825,7 @@
 }
 
 /* Slider overrides */
-.stSlider > div > div > div > div {
+.stSlider [role='group'] > [data-orientation] > div:first-child {
 	background: var(--spotify-green) !important;
 }
 
