@@ -45,9 +45,6 @@ def render_sync_library_section(access_token: str) -> None:
         progress_bar = st.progress(0)
         status_container = st.empty()
 
-
-        enriched_tracks: list[EnrichedTrack] = []
-
         async def _consume() -> list[EnrichedTrack]:
             tracks: list[EnrichedTrack] = []
             async for item in sync_service.sync_library(limit=track_limit):
@@ -74,10 +71,6 @@ def render_sync_library_section(access_token: str) -> None:
 
         # Persist results so the library section auto-refreshes via rerun
         st.session_state.last_sync_tracks = enriched_tracks
-        progress_bar.progress(1.0)
-        status_container.success(
-            f"✅ Successfully synced **{len(enriched_tracks)}** tracks!"
-        )
         st.rerun()
 
 
