@@ -85,38 +85,36 @@ class AppSettings(BaseSettings):
         return self.DATA_DIR / "cache"
 
 
+def load_test_settings() -> AppSettings:
+    # polyfactory is a dev dependency, so a production install must never import it.
+    from polyfactory.factories.pydantic_factory import (  # pylint: disable=import-outside-toplevel
+        ModelFactory,
+    )
+
+    log("Loading test settings...")
+    overrides = {k: v for k, v in dotenv_values(".env").items() if v}
+    log(
+        f"Overriding factory values from .env: {list(overrides.keys())}",
+        LogLevel.WARNING,
+    )
+    factory = ModelFactory.create_factory(AppSettings, __use_defaults__=True)
+    return factory.build(**overrides)
+
+
+def load_production_settings() -> AppSettings:  # pragma: no cover
+    log("Loading production settings...")
+    try:
+        return AppSettings()  # type: ignore[call-arg]
+    except ValidationError as e:
+        log(f"Error loading production settings: {e}", LogLevel.ERROR)
+        raise
+
+
 def get_settings() -> AppSettings:
     load_dotenv(override=True)
-    environment = os.getenv("ENVIRONMENT", "testing").lower()
-
-    def load_test_settings() -> AppSettings:
-        # polyfactory is a dev dependency, so a production install must never import it.
-        from polyfactory.factories.pydantic_factory import (  # pylint: disable=import-outside-toplevel
-            ModelFactory,
-        )
-
-        log("Loading test settings...")
-        overrides = {k: v for k, v in dotenv_values(".env").items() if v}
-        log(
-            f"Overriding factory values from .env: {list(overrides.keys())}",
-            LogLevel.WARNING,
-        )
-        factory = ModelFactory.create_factory(AppSettings, __use_defaults__=True)
-        return factory.build(**overrides)
-
-    def load_production_settings() -> AppSettings:  # pragma: no cover
-        log("Loading production settings...")
-        try:
-            return AppSettings()  # type: ignore[call-arg]
-        except ValidationError as e:
-            log(f"Error loading production settings: {e}", LogLevel.ERROR)
-            raise
-
-    loaders = {
-        "production": load_production_settings,
-        "testing": load_test_settings,
-    }
-    return loaders[environment]()
+    if os.getenv("ENVIRONMENT", "testing").lower() == "testing":
+        return load_test_settings()
+    return load_production_settings()
 
 
 Settings = get_settings()
