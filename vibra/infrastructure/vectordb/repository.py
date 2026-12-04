@@ -13,7 +13,7 @@ from .config import RETRY_ON
 from .mappers import (
     chroma_get_to_indexed_tracks,
     chroma_query_to_results,
-    enriched_to_payload,
+    enriched_to_metadata,
 )
 
 
@@ -41,33 +41,22 @@ class VectorDBRepository(BaseModel):
         return len(result) > 0
 
     async def add(self, track: EnrichedTrack) -> None:
-        if not track.vibe_description:
-            return
-        payload = enriched_to_payload(track)
-        log(
-            f"Storing track '{track.track.track.name}'",
-            LogLevel.DEBUG,
-        )
-        await asyncio.to_thread(
-            self._add_to_collection,
-            payload["ids"],
-            payload["documents"],
-            payload["metadatas"],
-        )
+        await self.add_many([track])
 
     async def add_many(self, tracks: list[EnrichedTrack]) -> None:
-        valid = [t for t in tracks if t.vibe_description]
-        if not valid:
+        ids: list[str] = []
+        documents: list[str] = []
+        metadatas: list[dict] = []
+        for track in tracks:
+            if not track.vibe_description:
+                continue
+            ids.append(track.track_id)
+            documents.append(track.vibe_description)
+            metadatas.append(enriched_to_metadata(track))
+        if not ids:
             return
-        log(f"Adding {len(valid)} tracks to VectorDB...", LogLevel.INFO)
-        ids, documents, metadatas = [], [], []
-        for track in valid:
-            payload = enriched_to_payload(track)
-            ids.extend(payload["ids"])
-            documents.extend(payload["documents"])
-            metadatas.extend(payload["metadatas"])
+        log(f"Adding {len(ids)} tracks to VectorDB...", LogLevel.INFO)
         await asyncio.to_thread(self._add_to_collection, ids, documents, metadatas)
-        log("Successfully added tracks to VectorDB.", LogLevel.INFO)
 
     async def search(self, query: str, n_results: int = 10) -> SearchResults:
         log(f"Searching for vibe: '{query}'", LogLevel.INFO)

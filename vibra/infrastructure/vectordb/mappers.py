@@ -1,17 +1,9 @@
-from typing import TypedDict
-
 from vibra.domain import EnrichedTrack, IndexedTrack, SearchResult, SearchResults
 
 
-class ChromaPayload(TypedDict):
-    ids: list[str]
-    documents: list[str]
-    metadatas: list[dict]
-
-
-def enriched_to_payload(track: EnrichedTrack) -> ChromaPayload:
+def enriched_to_metadata(track: EnrichedTrack) -> dict:
     spotify_track = track.track.track
-    metadata = {
+    return {
         "track_id": track.track_id,
         "track_name": spotify_track.name,
         "artist_names": spotify_track.artist_names,
@@ -21,11 +13,6 @@ def enriched_to_payload(track: EnrichedTrack) -> ChromaPayload:
         "popularity": spotify_track.popularity,
         "spotify_url": spotify_track.spotify_url,
     }
-    return ChromaPayload(
-        ids=[track.track_id],
-        documents=[track.vibe_description or ""],
-        metadatas=[metadata],
-    )
 
 
 def chroma_get_to_indexed_tracks(raw: dict[str, list]) -> list[IndexedTrack]:

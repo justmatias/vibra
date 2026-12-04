@@ -5,7 +5,7 @@ from vibra.domain import EnrichedTrack, IndexedTrack, SavedTrack, SearchResults
 from vibra.infrastructure.vectordb.mappers import (
     chroma_get_to_indexed_tracks,
     chroma_query_to_results,
-    enriched_to_payload,
+    enriched_to_metadata,
 )
 
 
@@ -21,26 +21,12 @@ def enriched_track(
     )
 
 
-def test_enriched_to_payload_sets_correct_id(enriched_track: EnrichedTrack) -> None:
-    payload = enriched_to_payload(enriched_track)
-
-    assert payload["ids"] == [enriched_track.track_id]
-
-
-def test_enriched_to_payload_sets_vibe_as_document(
+def test_enriched_to_metadata_has_track_fields(
     enriched_track: EnrichedTrack,
 ) -> None:
-    payload = enriched_to_payload(enriched_track)
+    meta = enriched_to_metadata(enriched_track)
 
-    assert payload["documents"] == [enriched_track.vibe_description]
-
-
-def test_enriched_to_payload_metadata_has_track_fields(
-    enriched_track: EnrichedTrack,
-) -> None:
-    payload = enriched_to_payload(enriched_track)
-    meta = payload["metadatas"][0]
-
+    assert meta["track_id"] == enriched_track.track_id
     assert meta["track_name"] == enriched_track.track.track.name
     assert meta["artist_names"] == enriched_track.track.track.artist_names
     assert meta["album_name"] == enriched_track.track.track.album.name
