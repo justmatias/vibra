@@ -33,22 +33,22 @@ repos:
       - id: hookpin
 
   - repo: https://github.com/pylint-dev/pylint
-    rev: v4.2.0b0
+    rev: v4.2.0b1
     hooks:
       - id: pylint
         types: [python]
         additional_dependencies:
           - httpx==0.28.1
           - loguru==0.7.3
-          - pydantic==2.13.4
+          - pydantic==2.14.4
           - pydantic-settings==2.14.1
           - uvicorn==0.47.0
           - lyricsgenius==3.12.2
-          - python-dotenv==1.2.2
-          - streamlit==1.57.0
+          - python-dotenv==1.2.4
+          - streamlit==1.67.0
           - pytest==9.0.3
           - polyfactory==3.3.0
-          - dependency-injector==4.49.0
+          - dependency-injector==4.49.1
           - stamina==26.1.0
 
   - repo: https://github.com/pre-commit/mirrors-mypy
@@ -58,18 +58,18 @@ repos:
         additional_dependencies:
           - httpx==0.28.1
           - loguru==0.7.3
-          - pydantic==2.13.4
+          - pydantic==2.14.4
           - pydantic-settings==2.14.1
           - lyricsgenius==3.12.2
-          - python-dotenv==1.2.2
-          - streamlit==1.57.0
+          - python-dotenv==1.2.4
+          - streamlit==1.67.0
           - pytest==9.0.3
           - polyfactory==3.3.0
           - types-requests==2.33.0.20261030
           - stamina==26.1.0
-          - dependency-injector==4.49.0
+          - dependency-injector==4.49.1
   - repo: https://github.com/justmatias/rulepack
-    rev: v0.22.0
+    rev: v0.26.0-2-ga568ecacc4225659a803f6a113aabb3579bfe19e
     hooks:
       - id: rulepack-lint
       - id: rulepack-rules
