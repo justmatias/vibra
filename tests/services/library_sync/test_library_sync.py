@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 
 from vibra.domain import EnrichedTrack, SavedTrack, SyncProgress
@@ -85,3 +87,16 @@ def test_enriched_track_matches_lyrics_flag_when_lyrics_vary(
 
     assert not enriched_track_without_lyrics.has_lyrics
     assert not enriched_track_without_lyrics.lyrics
+
+
+@pytest.mark.asyncio
+async def test_sync_library_queries_store_once_when_syncing_multiple_tracks(
+    test_container: TestContainer,
+    library_sync_service: LibrarySyncService,
+) -> None:
+    collection = test_container.infrastructure.vectordb_repository().collection
+    with patch.object(collection, "get", wraps=collection.get) as get_spy:
+        async for _ in library_sync_service.sync_library(limit=3):
+            pass
+
+    get_spy.assert_called_once()

@@ -24,6 +24,9 @@ class LibrarySyncService(BaseModel):
         tracks = await self.track_fetch.fetch(limit)
         total = len(tracks)
         log(f"Found {total} tracks to process.", LogLevel.INFO)
+        indexed_ids = await self.store.existing_ids(
+            [saved_track.track_id for saved_track in tracks]
+        )
 
         for i, saved_track in enumerate(tracks, start=1):
             yield SyncProgress(
@@ -33,7 +36,7 @@ class LibrarySyncService(BaseModel):
                 artist_name=saved_track.track.artist_names,
             )
 
-            if await self.store.track_exists(saved_track.track_id):
+            if saved_track.track_id in indexed_ids:
                 log(
                     f"Skipping '{saved_track.track.name}' — already indexed.",
                     LogLevel.DEBUG,

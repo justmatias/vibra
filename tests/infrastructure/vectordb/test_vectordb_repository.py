@@ -158,12 +158,22 @@ async def test_count_returns_zero_when_collection_is_empty(
 
 @pytest.mark.asyncio
 @pytest.mark.vcr
-async def test_track_exists_returns_true_when_track_is_indexed(
+async def test_existing_ids_returns_only_indexed_ids_when_some_are_missing(
     vectordb_repository: VectorDBRepository,
     enriched_track_with_vibe: EnrichedTrack,
 ) -> None:
-    assert not await vectordb_repository.track_exists(enriched_track_with_vibe.track_id)
+    track_ids = [enriched_track_with_vibe.track_id, "missing-track-id"]
+    assert await vectordb_repository.existing_ids(track_ids) == set()
 
     await vectordb_repository.add(enriched_track_with_vibe)
 
-    assert await vectordb_repository.track_exists(enriched_track_with_vibe.track_id)
+    assert await vectordb_repository.existing_ids(track_ids) == {
+        enriched_track_with_vibe.track_id
+    }
+
+
+@pytest.mark.asyncio
+async def test_existing_ids_returns_empty_set_when_no_ids_are_given(
+    vectordb_repository: VectorDBRepository,
+) -> None:
+    assert await vectordb_repository.existing_ids([]) == set()

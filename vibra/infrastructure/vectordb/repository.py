@@ -36,9 +36,10 @@ class VectorDBRepository(BaseModel):
             metadata={"hnsw:space": "cosine"},
         )
 
-    async def track_exists(self, track_id: str) -> bool:
-        result = await asyncio.to_thread(self._get_ids, track_id)
-        return len(result) > 0
+    async def existing_ids(self, track_ids: list[str]) -> set[str]:
+        if not track_ids:
+            return set()
+        return set(await asyncio.to_thread(self._get_ids, track_ids))
 
     async def add(self, track: EnrichedTrack) -> None:
         await self.add_many([track])
@@ -78,8 +79,8 @@ class VectorDBRepository(BaseModel):
         return chroma_get_to_indexed_tracks(raw)
 
     @stamina.retry(on=RETRY_ON, attempts=3)
-    def _get_ids(self, track_id: str) -> list[str]:
-        result: dict[str, list] = self.collection.get(ids=[track_id])
+    def _get_ids(self, track_ids: list[str]) -> list[str]:
+        result: dict[str, list] = self.collection.get(ids=track_ids, include=[])
         return result["ids"]
 
     @stamina.retry(on=RETRY_ON, attempts=3)
