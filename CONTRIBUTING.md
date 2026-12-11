@@ -20,9 +20,11 @@ uv run pre-commit install
 3. Use [Conventional Commits](https://www.conventionalcommits.org/) for commit subjects and the PR title.
 4. Open a pull request against `main`. CI must pass before merging.
 
-## CI commits
+## CI maintenance
 
-Set the repository's Actions secret `GH_TOKEN` to a token with write access to contents so formatting and hook updates pushed by CI trigger another run. CI falls back to `GITHUB_TOKEN` when the secret is absent. If GitHub leaves a bot commit without checks, push a new commit to trigger CI.
+CI reports pre-commit fixes in the lint job log. Run `uv run poe format` locally and commit the fixes to your branch.
+
+The weekly **CI maintenance** workflow proposes updates to pre-commit hooks and Rulepack sources. Set the repository's Actions secret `GH_TOKEN` to a token with write access to contents and pull requests to open or refresh the maintenance PR and trigger its checks automatically. You can also download the `ci-maintenance` artifact from the workflow run, apply it with `git apply ci-maintenance.patch`, and open a PR.
 
 ## Releases
 

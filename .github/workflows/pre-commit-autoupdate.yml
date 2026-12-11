@@ -1,4 +1,4 @@
-name: Pre-commit autoupdate
+name: CI maintenance
 
 on:
   schedule:
@@ -6,19 +6,57 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ci-maintenance
+  cancel-in-progress: false
 
 jobs:
-  update-hooks:
+  update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+          persist-credentials: false
       - uses: ./.github/actions/setup-python-env
         with:
           python-version: '3.13'
-      - uses: ./.github/actions/update-hooks
+      - name: Update pre-commit hooks and rule sources
+        run: |
+          uv run --locked pre-commit autoupdate
+          uv run --locked pre-commit run hookpin --all-files || uv run --locked pre-commit run hookpin --all-files
+          uvx rulepack@0.22.0 packs upgrade
+      - name: Prepare maintenance patch
+        id: patch
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          paths=(.pre-commit-config.yaml .rulepack.toml rulepack.lock)
+          if git diff --quiet -- "${paths[@]}"; then
+            exit 0
+          fi
+          git diff --binary -- "${paths[@]}" > "$RUNNER_TEMP/ci-maintenance.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [[ -n "$GH_TOKEN" ]]; then
+            echo "open-pr=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: steps.patch.outputs.changed == 'true'
         with:
-          branch: main
+          name: ci-maintenance
+          path: ${{ runner.temp }}/ci-maintenance.patch
+      - name: Open or update the maintenance PR
+        if: steps.patch.outputs.open-pr == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+          branch: chore/update-ci-tooling
+          title: 'chore(config): update pre-commit hooks and Rulepack sources'
+          commit-message: 'chore(config): update pre-commit hooks and Rulepack sources'
+          body: Update pre-commit hook revisions and pinned Rulepack sources.
+          add-paths: |
+            .pre-commit-config.yaml
+            .rulepack.toml
+            rulepack.lock

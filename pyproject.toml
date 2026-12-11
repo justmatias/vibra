@@ -34,7 +34,14 @@ repository = "https://github.com/justmatias/vibra"
 
 
 [tool.setuptools]
-packages = ["vibra"]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["vibra", "vibra.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"vibra.ui" = ["styles/*.css"]
 
 [tool.ruff]
 line-length = 88
@@ -150,6 +157,7 @@ env = { PYTHONUTF8 = "1" }
 
 [tool.semantic_release]
 branch = "main"
+build_command = "uv lock && git add -- uv.lock"
 commit_message = "chore(release): release version {version}"
 version_variables = ["vibra/__init__.py:__version__"]
 version_toml = ["pyproject.toml:project.version"]
