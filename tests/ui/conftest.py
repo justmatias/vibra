@@ -1,10 +1,12 @@
 import pytest
 from dependency_injector import providers
 from polyfactory.factories.pydantic_factory import ModelFactory
+from streamlit.testing.v1 import AppTest
 
 from vibra.domain import SavedTrack
 from vibra.infrastructure import FakeSpotifyClient
 from vibra.injections import TestContainer
+from vibra.services import LibraryService
 from vibra.ui.components import sync
 
 
@@ -32,3 +34,22 @@ def _configure_sync_sessions(
         providers.Factory(create_spotify_client)
     )
     monkeypatch.setattr(sync, "container", test_container)
+
+
+LIBRARY_APP_SOURCE = """
+import streamlit as st
+
+from vibra.ui.components import render_library_section
+
+render_library_section(st.session_state.library_service)
+"""
+
+
+@pytest.fixture
+def library_session(
+    library_service: LibraryService,
+    _populate_library: None,  # pylint: disable=unused-argument  # The store must be filled before the first render
+) -> AppTest:
+    session = AppTest.from_string(LIBRARY_APP_SOURCE, default_timeout=10)
+    session.session_state["library_service"] = library_service
+    return session.run()

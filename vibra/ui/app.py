@@ -68,7 +68,7 @@ def render_authenticated_view() -> None:
 
     # ── Library / Knowledge Base ────────────────────────────
     st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
-    render_library_section()
+    render_library_section(container.services.library_service())
 
 
 def render_unauthenticated_view() -> None:
