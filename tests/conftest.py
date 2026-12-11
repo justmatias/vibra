@@ -30,5 +30,4 @@ def vcr_config() -> dict[str, Any]:
         "filter_headers": [("Authorization", "Bearer MOCKED_TOKEN")],
         "filter_query_parameters": [("access_token", "MOCKED_TOKEN")],
         "ignore_localhost": False,
-        "record_mode": "once",
     }

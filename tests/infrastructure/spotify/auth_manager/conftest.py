@@ -1,10 +1,12 @@
 from collections.abc import Generator
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 from spotipy.oauth2 import SpotifyOauthError
 
 from vibra.infrastructure import SpotifyAuthManager
+from vibra.utils import Settings
 
 VALID_TOKEN_DICT = {
     "access_token": "123",
@@ -29,6 +31,24 @@ CACHED_TOKEN_DICT = {
     "scope": "user-library-read",
     "token_type": "Bearer",
 }
+
+
+@pytest.fixture(autouse=True)
+def _use_temporary_data_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(Settings, "DATA_DIR", tmp_path)
+
+
+@pytest.fixture
+def spotify_cache_path(
+    _use_temporary_data_directory: None,  # pylint: disable=unused-argument  # Settings must point at tmp_path first
+) -> Path:
+    return Settings.CACHE_PATH / ".spotify_cache"
+
+
+@pytest.fixture
+def _write_spotify_cache(spotify_cache_path: Path) -> None:
+    spotify_cache_path.parent.mkdir(parents=True)
+    spotify_cache_path.write_text("{}", encoding="utf-8")
 
 
 @pytest.fixture

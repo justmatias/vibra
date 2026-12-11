@@ -17,6 +17,8 @@ uv run pre-commit install
     uv run poe test
     ```
 
+    Tests replay recorded HTTP cassettes and fail when one is missing. To record a new cassette, sign in through the app first, then run the test with `uv run pytest --record-mode=once <test>`.
+
 3. Use [Conventional Commits](https://www.conventionalcommits.org/) for commit subjects and the PR title.
 4. Open a pull request against `main`. CI must pass before merging.
 

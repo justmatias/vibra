@@ -1,19 +1,19 @@
 import asyncio
 
 import pytest
-from spotipy.oauth2 import SpotifyOauthError
 
 from vibra.infrastructure import SpotifyAuthManager, SpotifyClient
 
 
 @pytest.fixture
-def spotify_token() -> str:
-    """Return a cached Spotify access token for cassette recording, or a mock token."""
-    try:
-        token = asyncio.run(SpotifyAuthManager().cached_token())
-        return token.access_token if token else "MOCKED_TOKEN"
-    except SpotifyOauthError:
+def spotify_token(record_mode: str) -> str:
+    """Return a synthetic token for replay, or the cached login when recording cassettes."""
+    if record_mode == "none":
         return "MOCKED_TOKEN"
+    token = asyncio.run(SpotifyAuthManager().cached_token())
+    if token is None:
+        pytest.fail("Recording Spotify cassettes needs a cached login: sign in through the app first")
+    return token.access_token
 
 
 @pytest.fixture
