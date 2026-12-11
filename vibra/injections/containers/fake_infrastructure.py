@@ -24,10 +24,6 @@ class TestInfrastructureContainer(containers.DeclarativeContainer):
 
     __test__ = False  # Prevent pytest from collecting this class where tests import it.
 
-    # Mirrors InfrastructureContainer so UI code can set the Spotify token on
-    # either container; the fakes ignore it.
-    config = providers.Configuration()
-
     spotify_client = providers.Singleton(FakeSpotifyClient)
     spotify_auth_manager = providers.Singleton(SpotifyAuthManager)
     genius_client = providers.Singleton(FakeGeniusClient)

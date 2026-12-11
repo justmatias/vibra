@@ -45,9 +45,9 @@ repos:
           - uvicorn==0.47.0
           - lyricsgenius==3.12.2
           - python-dotenv==1.2.4
-          - streamlit==1.67.0
+          - streamlit==1.68.0
           - pytest==9.0.3
-          - polyfactory==3.3.0
+          - polyfactory==3.5.0
           - dependency-injector==4.49.1
           - stamina==26.1.0
 
@@ -62,9 +62,9 @@ repos:
           - pydantic-settings==2.14.1
           - lyricsgenius==3.12.2
           - python-dotenv==1.2.4
-          - streamlit==1.67.0
+          - streamlit==1.68.0
           - pytest==9.0.3
-          - polyfactory==3.3.0
+          - polyfactory==3.5.0
           - types-requests==2.33.0.20261030
           - stamina==26.1.0
           - dependency-injector==4.49.1
