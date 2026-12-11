@@ -2,7 +2,6 @@ import streamlit as st
 
 
 def render_footer() -> None:
-    """Render the application footer."""
     st.markdown(
         """
         <div class="footer">

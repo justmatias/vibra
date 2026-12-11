@@ -32,7 +32,7 @@ class StubEmbeddingFunction(EmbeddingFunction[list[str]]):
 
     @staticmethod
     def _embed(text: str) -> list[float]:
-        digest = hashlib.sha256(text.encode()).digest()  # 32 bytes
+        digest = hashlib.sha256(text.encode()).digest()
         tiled = (digest * (StubEmbeddingFunction.DIM // 32 + 1))[
             : StubEmbeddingFunction.DIM
         ]

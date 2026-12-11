@@ -44,7 +44,6 @@ def start_session(token: OAuthToken) -> bool:
 
 
 def authenticate_with_code(code: str) -> None:
-    """Authenticate with Spotify using the authorization code."""
     clear_session()
     with st.spinner("🔐 Authenticating with Spotify..."):
         auth_manager = container.infrastructure.spotify_auth_manager()
@@ -59,7 +58,6 @@ def authenticate_with_code(code: str) -> None:
 
 
 def restore_cached_session() -> None:
-    """Start a session from the cached token, if there is one."""
     auth_manager = container.infrastructure.spotify_auth_manager()
     token = asyncio.run(auth_manager.cached_token())
     if token:
@@ -67,26 +65,21 @@ def restore_cached_session() -> None:
 
 
 def render_authenticated_view() -> None:
-    """Render the authenticated dashboard — full width."""
-    # ── Search (always visible, on top) ────────────────────
     render_search_section()
 
     st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
 
-    # ── Sync ────────────────────────────────────────────────
     st.markdown("#### 📥 Sync Library")
 
     render_sync_library_section(
         access_token=st.session_state.access_token,
     )
 
-    # ── Library / Knowledge Base ────────────────────────────
     st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     render_library_section(container.services.library_service())
 
 
 def render_unauthenticated_view() -> None:
-    """Render the view for unauthenticated users."""
     auth_manager = container.infrastructure.spotify_auth_manager()
     render_hero_section()
     auth_url = auth_manager.get_auth_url()
@@ -95,7 +88,6 @@ def render_unauthenticated_view() -> None:
 
 
 def app() -> None:
-    """Render the Streamlit app for Spotify authentication and vibe search."""
     configure_page()
     inject_custom_css()
     initialize_session_state()
@@ -129,11 +121,9 @@ def app() -> None:
     elif not st.session_state.user:
         restore_cached_session()
 
-    # Render sidebar (pass user if authenticated)
     user = st.session_state.user
     render_sidebar(user)
 
-    # Main content
     if user:
         render_authenticated_view()
     else:

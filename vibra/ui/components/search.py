@@ -8,7 +8,6 @@ from vibra.injections import container
 
 @st.fragment
 def render_search_section() -> None:
-    """Render the semantic search section — always visible."""
     st.markdown("#### 🔍 Vibe Search")
     st.caption("Describe a mood, feeling or scenario to find matching tracks.")
 
@@ -42,11 +41,6 @@ def render_search_section() -> None:
 
 
 def _render_search_results(results: SearchResults) -> None:
-    """Render search results with rich visual cards.
-
-    Args:
-        results: Search results from search service.
-    """
     if not results.has_results:
         st.markdown(
             """

@@ -9,7 +9,6 @@ from vibra.services import LibraryService
 
 @st.fragment
 def render_library_section(library_service: LibraryService) -> None:
-    """Render the library section showing indexed tracks with improved visuals."""
     st.markdown(
         """
         <div class="dashboard-card">

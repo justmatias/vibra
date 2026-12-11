@@ -21,7 +21,7 @@ class TestContainer(containers.DeclarativeContainer):
     set of Singleton fakes and an isolated vector store collection.
     """
 
-    __test__ = False  # prevent pytest from collecting this as a test class
+    __test__ = False
 
     infrastructure = providers.Container(TestInfrastructureContainer)
     services = providers.Container(ServicesContainer, infrastructure=infrastructure)
