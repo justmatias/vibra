@@ -19,4 +19,4 @@ jobs:
         with:
           version: '0.12.3'
           python-version: '3.13'
-      - run: uvx rulepack@0.22.0 lint
+      - run: uvx rulepack@0.29.1 lint

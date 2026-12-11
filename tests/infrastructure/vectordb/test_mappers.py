@@ -1,7 +1,6 @@
 import pytest
-from polyfactory.factories.pydantic_factory import ModelFactory
 
-from vibra.domain import EnrichedTrack, IndexedTrack, SavedTrack, SearchResults
+from vibra.domain import EnrichedTrack, IndexedTrack, SearchResults
 from vibra.infrastructure.vectordb.mappers import (
     chroma_get_to_indexed_tracks,
     chroma_query_to_results,
@@ -9,19 +8,7 @@ from vibra.infrastructure.vectordb.mappers import (
 )
 
 
-@pytest.fixture
-def enriched_track(
-    enriched_track_factory: ModelFactory[EnrichedTrack],
-    saved_track_factory: ModelFactory[SavedTrack],
-) -> EnrichedTrack:
-    return enriched_track_factory.build(
-        track=saved_track_factory.build(),
-        vibe_description="Melancholic indie rock with nostalgic themes",
-        lyrics="Some lyrics",
-    )
-
-
-def test_enriched_to_metadata_has_track_fields(
+def test_enriched_to_metadata_maps_track_fields_when_track_is_enriched(
     enriched_track: EnrichedTrack,
 ) -> None:
     meta = enriched_to_metadata(enriched_track)
@@ -33,7 +20,7 @@ def test_enriched_to_metadata_has_track_fields(
     assert meta["popularity"] == enriched_track.track.track.popularity
 
 
-def test_chroma_query_to_results_returns_search_results() -> None:
+def test_chroma_query_to_results_maps_results_when_rows_are_present() -> None:
     raw: dict[str, list] = {
         "ids": [["track_1", "track_2"]],
         "documents": [["vibe one", "vibe two"]],
@@ -71,7 +58,7 @@ def test_chroma_query_to_results_returns_search_results() -> None:
     assert results.results[1].track_id == "track_2"
 
 
-def test_chroma_query_to_results_similarity_score_in_range() -> None:
+def test_chroma_query_to_results_normalizes_score_when_distance_is_present() -> None:
     raw: dict[str, list] = {
         "ids": [["t1"]],
         "documents": [["vibe"]],
@@ -94,7 +81,7 @@ def test_chroma_query_to_results_similarity_score_in_range() -> None:
     assert 0.0 <= results.results[0].similarity_score <= 1.0
 
 
-def test_chroma_query_to_results_empty_returns_no_results() -> None:
+def test_chroma_query_to_results_returns_no_matches_when_rows_are_empty() -> None:
     raw: dict[str, list] = {
         "ids": [[]],
         "documents": [[]],
@@ -108,7 +95,7 @@ def test_chroma_query_to_results_empty_returns_no_results() -> None:
     assert not results.has_results
 
 
-def test_chroma_get_to_indexed_tracks_returns_typed_list() -> None:
+def test_chroma_get_to_indexed_tracks_maps_tracks_when_rows_are_present() -> None:
     raw: dict[str, list] = {
         "ids": ["track_1"],
         "documents": ["vibe description here"],
@@ -133,7 +120,7 @@ def test_chroma_get_to_indexed_tracks_returns_typed_list() -> None:
     assert tracks[0].popularity == 70
 
 
-def test_chroma_get_to_indexed_tracks_empty_returns_empty_list() -> None:
+def test_chroma_get_to_indexed_tracks_returns_empty_list_when_rows_are_empty() -> None:
     raw: dict[str, list] = {"ids": [], "metadatas": [], "documents": []}
 
     tracks = chroma_get_to_indexed_tracks(raw)

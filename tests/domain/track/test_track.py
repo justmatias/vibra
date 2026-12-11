@@ -1,7 +1,7 @@
 from vibra.domain import SpotifyTrack
 
 
-def test_spotify_track_properties(
+def test_spotify_track_exposes_artist_names_and_spotify_url_when_available(
     track_with_artists: SpotifyTrack,
     track_without_spotify_url: SpotifyTrack,
 ) -> None:
@@ -10,7 +10,7 @@ def test_spotify_track_properties(
     assert track_without_spotify_url.spotify_url == ""
 
 
-def test_all_genre_names_from_multiple_artists(
+def test_all_genre_names_combines_genres_when_track_has_multiple_artists(
     track_with_multiple_artist_genres: SpotifyTrack,
 ) -> None:
     genre_names = track_with_multiple_artist_genres.all_genre_names
@@ -21,7 +21,7 @@ def test_all_genre_names_from_multiple_artists(
     assert "alternative" in genre_names
 
 
-def test_all_genre_names_deduplicates(
+def test_all_genre_names_deduplicates_when_artists_share_genres(
     track_with_duplicate_genres: SpotifyTrack,
 ) -> None:
     genre_names = track_with_duplicate_genres.all_genre_names
@@ -30,7 +30,7 @@ def test_all_genre_names_deduplicates(
     assert genre_names.count("indie") == 1
 
 
-def test_all_genre_names_empty(
+def test_all_genre_names_is_empty_when_artists_have_no_genres(
     track_with_no_genres: SpotifyTrack,
 ) -> None:
     assert track_with_no_genres.all_genre_names == ""

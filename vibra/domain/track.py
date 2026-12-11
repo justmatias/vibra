@@ -1,5 +1,3 @@
-"""Domain models for Spotify tracks and albums."""
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
