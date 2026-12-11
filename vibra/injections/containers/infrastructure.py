@@ -22,7 +22,7 @@ class InfrastructureContainer(containers.DeclarativeContainer):
 
     _chromadb_client = providers.Singleton(
         chromadb.PersistentClient,
-        path=str(Settings.CHROMADB_PATH),
+        path=providers.Callable(lambda: str(Settings.CHROMADB_PATH)),
     )
     _embedding_fn = providers.Singleton(
         OllamaEmbeddingFunction,

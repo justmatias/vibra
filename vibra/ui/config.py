@@ -26,9 +26,14 @@ def inject_custom_css() -> None:
 
 def initialize_session_state() -> None:
     """Initialize session state variables."""
-    if "authenticated" not in st.session_state:
-        st.session_state.authenticated = False
     if "access_token" not in st.session_state:
         st.session_state.access_token = None
     if "user" not in st.session_state:
         st.session_state.user = None
+
+
+def clear_session() -> None:
+    st.session_state.access_token = None
+    st.session_state.user = None
+    for key in ("last_sync_tracks", "confirm_clear", "vibe_query"):
+        st.session_state.pop(key, None)

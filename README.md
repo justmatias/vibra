@@ -94,7 +94,22 @@ Vibra syncs your Spotify liked songs, fetching track metadata and lyrics from Ge
 uv run poe dev
 ```
 
-Navigate to `http://localhost:8501` in your browser.
+Open `http://127.0.0.1:8501` in your browser.
+
+### Spotify account and local data
+
+Each running Vibra instance serves one trusted local operator and one Spotify
+account. Set `VIBRA_SPOTIFY_ACCOUNT_ID` in `.env` to the account's Spotify username
+(the user ID in its Spotify profile link) and restart Vibra. The local browser can
+restore that account from the on-disk login cache. Keep the app on loopback and
+run separate instances for separate users.
+
+Vibra stores the login cache and search index under `DATA_DIR/accounts/` in a
+directory derived from the configured ID. If you are upgrading, the old shared
+cache and index stay on disk. Their ownership is unknown, so sign in again and
+sync your liked songs to build the account's index. Disconnect clears the saved
+login and the current view. Clearing the library removes only the configured
+account's indexed tracks.
 
 ## 🏗️ Architecture
 
