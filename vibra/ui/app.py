@@ -1,8 +1,3 @@
-"""
-Spotify RAG - Semantic Vibe Searcher
-A beautiful Streamlit UI for Spotify authentication and music discovery.
-"""
-
 import asyncio
 
 import streamlit as st
@@ -86,7 +81,7 @@ def render_unauthenticated_view() -> None:
 
 
 def app() -> None:
-    """Main application entry point."""
+    """Render the Streamlit app for Spotify authentication and vibe search."""
     configure_page()
     inject_custom_css()
     initialize_session_state()

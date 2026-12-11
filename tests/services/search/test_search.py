@@ -6,7 +6,7 @@ from vibra.services import SearchService
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("_populate_search_tracks")
-async def test_search_by_vibe_returns_search_results_domain_model(
+async def test_search_by_vibe_returns_search_results_when_tracks_match(
     search_service: SearchService,
     sample_query: str,
 ) -> None:
@@ -19,7 +19,7 @@ async def test_search_by_vibe_returns_search_results_domain_model(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("_populate_search_tracks")
-async def test_similarity_score_is_in_valid_range(
+async def test_search_by_vibe_returns_scores_in_range_when_tracks_match(
     search_service: SearchService,
 ) -> None:
     result = await search_service.search_by_vibe("test query", n_results=10)
@@ -29,7 +29,7 @@ async def test_similarity_score_is_in_valid_range(
 
 
 @pytest.mark.asyncio
-async def test_empty_results_returns_valid_domain_model(
+async def test_search_by_vibe_returns_empty_results_when_collection_is_empty(
     search_service: SearchService,
 ) -> None:
     result = await search_service.search_by_vibe("nonexistent vibe", n_results=10)
@@ -42,7 +42,7 @@ async def test_empty_results_returns_valid_domain_model(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("_populate_search_tracks")
-async def test_search_respects_n_results_limit(
+async def test_search_by_vibe_caps_results_when_limit_is_set(
     search_service: SearchService,
 ) -> None:
     result = await search_service.search_by_vibe("any query", n_results=2)

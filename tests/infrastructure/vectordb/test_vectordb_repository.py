@@ -6,7 +6,7 @@ from vibra.infrastructure import VectorDBRepository
 
 @pytest.mark.asyncio
 @pytest.mark.vcr
-async def test_add_track_with_vibe_description(
+async def test_add_indexes_track_when_vibe_is_present(
     vectordb_repository: VectorDBRepository,
     enriched_track_with_vibe: EnrichedTrack,
 ) -> None:
@@ -21,7 +21,7 @@ async def test_add_track_with_vibe_description(
 
 
 @pytest.mark.asyncio
-async def test_add_track_without_vibe_skips(
+async def test_add_skips_track_when_vibe_is_missing(
     vectordb_repository: VectorDBRepository,
     enriched_track_without_vibe: EnrichedTrack,
 ) -> None:
@@ -33,7 +33,7 @@ async def test_add_track_without_vibe_skips(
 
 @pytest.mark.asyncio
 @pytest.mark.vcr
-async def test_add_tracks_batch(
+async def test_add_indexes_tracks_with_vibes_when_batch_is_mixed(
     vectordb_repository: VectorDBRepository,
     enriched_tracks_batch: list[EnrichedTrack],
 ) -> None:
@@ -45,7 +45,7 @@ async def test_add_tracks_batch(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_single_track")
-async def test_delete_tracks(
+async def test_delete_removes_track_when_id_exists(
     vectordb_repository: VectorDBRepository,
     enriched_track_with_vibe: EnrichedTrack,
 ) -> None:
@@ -60,7 +60,7 @@ async def test_delete_tracks(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_batch")
-async def test_delete_multiple_tracks(
+async def test_delete_removes_tracks_when_multiple_ids_exist(
     vectordb_repository: VectorDBRepository,
     enriched_tracks_batch: list[EnrichedTrack],
 ) -> None:
@@ -77,7 +77,7 @@ async def test_delete_multiple_tracks(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_search_tracks")
-async def test_search_by_vibe_finds_matching_tracks(
+async def test_search_finds_tracks_when_collection_has_matches(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     results = await vectordb_repository.search(
@@ -92,7 +92,7 @@ async def test_search_by_vibe_finds_matching_tracks(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_search_tracks")
-async def test_search_by_vibe_returns_correct_number_of_results(
+async def test_search_caps_results_when_limit_is_set(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     results = await vectordb_repository.search("energetic music", n_results=2)
@@ -102,7 +102,7 @@ async def test_search_by_vibe_returns_correct_number_of_results(
 
 @pytest.mark.asyncio
 @pytest.mark.vcr
-async def test_search_by_vibe_empty_collection(
+async def test_search_returns_no_results_when_collection_is_empty(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     results = await vectordb_repository.search("any query", n_results=10)
@@ -114,7 +114,7 @@ async def test_search_by_vibe_empty_collection(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_search_tracks")
-async def test_search_by_vibe_returns_metadata(
+async def test_search_returns_metadata_when_tracks_match(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     results = await vectordb_repository.search("happy upbeat songs", n_results=3)
@@ -130,7 +130,7 @@ async def test_search_by_vibe_returns_metadata(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_batch")
-async def test_list_all(
+async def test_list_returns_indexed_tracks_when_collection_has_tracks(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     results = await vectordb_repository.list_all()
@@ -141,7 +141,7 @@ async def test_list_all(
 @pytest.mark.asyncio
 @pytest.mark.vcr
 @pytest.mark.usefixtures("_populate_with_batch")
-async def test_count_tracks(
+async def test_count_returns_positive_total_when_tracks_exist(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     count = await vectordb_repository.count()
@@ -149,7 +149,7 @@ async def test_count_tracks(
 
 
 @pytest.mark.asyncio
-async def test_count_tracks_empty(
+async def test_count_returns_zero_when_collection_is_empty(
     vectordb_repository: VectorDBRepository,
 ) -> None:
     count = await vectordb_repository.count()
@@ -158,7 +158,7 @@ async def test_count_tracks_empty(
 
 @pytest.mark.asyncio
 @pytest.mark.vcr
-async def test_track_exists(
+async def test_track_exists_returns_true_when_track_is_indexed(
     vectordb_repository: VectorDBRepository,
     enriched_track_with_vibe: EnrichedTrack,
 ) -> None:

@@ -9,7 +9,7 @@ from vibra.infrastructure.spotify.mappers import (
 )
 
 
-def test_to_user_maps_id_and_display_name() -> None:
+def test_to_user_maps_id_and_display_name_when_fields_are_present() -> None:
     payload = {
         "id": "user_123",
         "display_name": "Matias",
@@ -30,7 +30,7 @@ def test_to_user_maps_id_and_display_name() -> None:
     assert user.followers == 42
 
 
-def test_to_user_handles_missing_optional_fields() -> None:
+def test_to_user_maps_defaults_when_optional_fields_are_absent() -> None:
     user = to_user({"id": "bare_user"})
 
     assert user.id == "bare_user"
@@ -40,7 +40,9 @@ def test_to_user_handles_missing_optional_fields() -> None:
     assert user.followers == 0
 
 
-def test_to_artist_maps_fields(spotify_artist_payload: dict[str, Any]) -> None:
+def test_to_artist_maps_fields_when_payload_is_complete(
+    spotify_artist_payload: dict[str, Any],
+) -> None:
     artist = to_artist(spotify_artist_payload)
 
     assert isinstance(artist, SpotifyArtist)
@@ -49,7 +51,7 @@ def test_to_artist_maps_fields(spotify_artist_payload: dict[str, Any]) -> None:
     assert artist.genres == ["rock", "indie"]
 
 
-def test_to_artist_defaults_empty_genres(
+def test_to_artist_preserves_empty_genres_when_genre_list_is_empty(
     spotify_artist_payload: dict[str, Any],
 ) -> None:
     payload = {**spotify_artist_payload, "genres": []}
@@ -58,7 +60,7 @@ def test_to_artist_defaults_empty_genres(
     assert artist.genres == []
 
 
-def test_to_saved_track_maps_nested_structure(
+def test_to_saved_track_maps_track_when_payload_contains_nested_fields(
     spotify_saved_track_payload: dict[str, Any],
 ) -> None:
     saved_track = to_saved_track(spotify_saved_track_payload)
@@ -70,7 +72,9 @@ def test_to_saved_track_maps_nested_structure(
     assert saved_track.track.artists[0].id_ == "artist_123"
 
 
-def test_to_token_maps_all_fields(spotify_token_payload: dict[str, Any]) -> None:
+def test_to_token_maps_all_fields_when_payload_is_complete(
+    spotify_token_payload: dict[str, Any],
+) -> None:
     token = to_token(spotify_token_payload)
 
     assert isinstance(token, OAuthToken)

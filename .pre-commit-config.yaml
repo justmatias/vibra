@@ -69,7 +69,7 @@ repos:
           - stamina==26.1.0
           - dependency-injector==4.49.1
   - repo: https://github.com/justmatias/rulepack
-    rev: v0.26.0-2-ga568ecacc4225659a803f6a113aabb3579bfe19e
+    rev: v0.29.1
     hooks:
       - id: rulepack-lint
       - id: rulepack-rules

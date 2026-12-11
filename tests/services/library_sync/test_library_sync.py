@@ -6,7 +6,7 @@ from vibra.services import LibrarySyncService
 
 
 @pytest.mark.asyncio
-async def test_sync_library_yields_progress_and_tracks(
+async def test_sync_library_yields_progress_and_tracks_when_tracks_are_new(
     library_sync_service: LibrarySyncService,
 ) -> None:
     results = [item async for item in library_sync_service.sync_library(limit=3)]
@@ -16,7 +16,7 @@ async def test_sync_library_yields_progress_and_tracks(
 
 
 @pytest.mark.asyncio
-async def test_sync_library_progress_increments(
+async def test_sync_library_increments_progress_when_syncing_multiple_tracks(
     library_sync_service: LibrarySyncService,
 ) -> None:
     results = [item async for item in library_sync_service.sync_library(limit=3)]
@@ -31,7 +31,7 @@ async def test_sync_library_progress_increments(
 
 
 @pytest.mark.asyncio
-async def test_sync_library_enriches_all_tracks(
+async def test_sync_library_enriches_all_tracks_when_none_are_indexed(
     library_sync_service: LibrarySyncService,
 ) -> None:
     results = [item async for item in library_sync_service.sync_library(limit=3)]
@@ -44,11 +44,12 @@ async def test_sync_library_enriches_all_tracks(
 
 
 @pytest.mark.asyncio
-async def test_sync_library_skips_already_indexed_tracks(
+async def test_sync_library_skips_enrichment_when_tracks_are_already_indexed(
     library_sync_service: LibrarySyncService,
 ) -> None:
     # First sync indexes everything.
-    await _collect(library_sync_service, limit=3)
+    async for _ in library_sync_service.sync_library(limit=3):
+        pass
 
     # Second sync — all tracks already indexed, none yielded as EnrichedTrack.
     results = [item async for item in library_sync_service.sync_library(limit=3)]
@@ -58,7 +59,7 @@ async def test_sync_library_skips_already_indexed_tracks(
 
 
 @pytest.mark.asyncio
-async def test_sync_library_without_lyrics_skips_vibe_analysis(
+async def test_sync_library_skips_vibe_analysis_when_lyrics_are_missing(
     test_container: TestContainer,
     realistic_liked_songs: list[SavedTrack],
 ) -> None:
@@ -75,7 +76,7 @@ async def test_sync_library_without_lyrics_skips_vibe_analysis(
     assert enriched_tracks[0].vibe_description is None
 
 
-def test_enriched_track_properties(
+def test_enriched_track_matches_lyrics_flag_when_lyrics_vary(
     enriched_track_with_lyrics: EnrichedTrack,
     enriched_track_without_lyrics: EnrichedTrack,
 ) -> None:
@@ -84,9 +85,3 @@ def test_enriched_track_properties(
 
     assert not enriched_track_without_lyrics.has_lyrics
     assert not enriched_track_without_lyrics.lyrics
-
-
-async def _collect(
-    service: LibrarySyncService, *, limit: int
-) -> list[SyncProgress | EnrichedTrack]:
-    return [item async for item in service.sync_library(limit=limit)]
