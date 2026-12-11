@@ -28,3 +28,10 @@ class EnrichedTrack(BaseModel):
     @property
     def has_lyrics(self) -> bool:
         return bool(self.lyrics)
+
+
+class SyncTrackResult(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    enriched_track: EnrichedTrack = Field(description="Track after enrichment")
+    indexed: bool = Field(description="Whether this sync indexed the track")

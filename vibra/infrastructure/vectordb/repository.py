@@ -41,10 +41,10 @@ class VectorDBRepository(BaseModel):
             return set()
         return set(await asyncio.to_thread(self._get_ids, track_ids))
 
-    async def add(self, track: EnrichedTrack) -> None:
-        await self.add_many([track])
+    async def add(self, track: EnrichedTrack) -> bool:
+        return await self.add_many([track])
 
-    async def add_many(self, tracks: list[EnrichedTrack]) -> None:
+    async def add_many(self, tracks: list[EnrichedTrack]) -> bool:
         ids: list[str] = []
         documents: list[str] = []
         metadatas: list[dict] = []
@@ -55,9 +55,10 @@ class VectorDBRepository(BaseModel):
             documents.append(track.vibe_description)
             metadatas.append(enriched_to_metadata(track))
         if not ids:
-            return
+            return False
         log(f"Adding {len(ids)} tracks to VectorDB...", LogLevel.INFO)
         await asyncio.to_thread(self._add_to_collection, ids, documents, metadatas)
+        return True
 
     async def search(self, query: str, n_results: int = 10) -> SearchResults:
         log(f"Searching for vibe: '{query}'", LogLevel.INFO)

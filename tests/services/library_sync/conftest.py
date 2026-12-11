@@ -88,3 +88,22 @@ def library_sync_service(
 ) -> LibrarySyncService:
     test_container.infrastructure.spotify_client().tracks = realistic_liked_songs
     return test_container.services.library_sync_service()  # type: ignore[no-any-return]
+
+
+@pytest.fixture
+def _configure_mixed_sync(
+    *,
+    monkeypatch: pytest.MonkeyPatch,
+    test_container: TestContainer,
+    realistic_liked_songs: list[SavedTrack],
+) -> None:
+    track_with_lyrics = realistic_liked_songs[0]
+
+    async def fetch_lyrics(*, title: str, artist: str) -> str:  # pylint: disable=unused-argument
+        if title == track_with_lyrics.track.name:
+            return "Lyrics for the indexed track"
+        return ""
+
+    monkeypatch.setattr(
+        test_container.infrastructure.genius_client(), "fetch", fetch_lyrics
+    )
