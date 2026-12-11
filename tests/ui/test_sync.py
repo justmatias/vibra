@@ -20,8 +20,8 @@ render_sync_library_section(st.session_state.access_token)
         session.session_state["access_token"] = access_token
         session.run()
         assert "last_sync_tracks" not in session.session_state
-        session.button[0].click().run()
+        session.button[0].click().run()  # pylint: disable=no-member
         assert not session.exception
-        assert session.metric[0].value == "1"
+        assert session.metric[0].value == "1"  # pylint: disable=no-member
         synced_tracks: list[EnrichedTrack] = session.session_state["last_sync_tracks"]
         assert synced_tracks[0].track.track_id == track.track_id

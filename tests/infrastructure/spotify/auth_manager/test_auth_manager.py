@@ -1,3 +1,5 @@
+import asyncio
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -27,6 +29,18 @@ async def test_exchange_code_returns_token_when_spotify_accepts_code(
     assert isinstance(token, OAuthToken)
     assert token.access_token == "123"
     mock_oauth_instance.get_access_token.assert_called_with("code", as_dict=True)
+
+
+@pytest.mark.usefixtures("_write_spotify_cache", "setup_exchange_code_success")
+def test_exchange_code_clears_cached_login_when_cache_exists(
+    auth_manager: SpotifyAuthManager,
+    spotify_cache_path: Path,
+) -> None:
+    assert spotify_cache_path.exists()
+
+    asyncio.run(auth_manager.exchange_code("code"))
+
+    assert not spotify_cache_path.exists()
 
 
 @pytest.mark.asyncio
