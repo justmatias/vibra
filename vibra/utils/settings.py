@@ -2,6 +2,7 @@
 
 import os
 from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
@@ -35,6 +36,10 @@ class AppSettings(BaseSettings):
     SPOTIFY_SCOPES: str = Field(
         default="user-library-read user-read-private user-read-email",
         description="Space-separated list of Spotify API scopes",
+    )
+    VIBRA_SPOTIFY_ACCOUNT_ID: str = Field(
+        default="",
+        description="Spotify user ID allowed to access this local Vibra instance",
     )
 
     # Genius API Configuration
@@ -73,14 +78,19 @@ class AppSettings(BaseSettings):
     )
 
     @property
+    def ACCOUNT_DATA_DIR(self) -> Path:
+        account_key = sha256(self.VIBRA_SPOTIFY_ACCOUNT_ID.encode()).hexdigest()
+        return self.DATA_DIR / "accounts" / account_key
+
+    @property
     def CHROMADB_PATH(self) -> Path:
         """Path to ChromaDB persistent storage."""
-        return self.DATA_DIR / "chromadb"
+        return self.ACCOUNT_DATA_DIR / "chromadb"
 
     @property
     def CACHE_PATH(self) -> Path:
         """Path to cache directory."""
-        return self.DATA_DIR / "cache"
+        return self.ACCOUNT_DATA_DIR / "cache"
 
 
 class AppSettingsFactory(ModelFactory[AppSettings]):

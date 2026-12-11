@@ -28,19 +28,21 @@ async def test_exchange_code_returns_token_when_spotify_accepts_code(
     token = await auth_manager.exchange_code("code")
     assert isinstance(token, OAuthToken)
     assert token.access_token == "123"
-    mock_oauth_instance.get_access_token.assert_called_with("code", as_dict=True)
+    mock_oauth_instance.get_access_token.assert_called_with(
+        "code", as_dict=True, check_cache=False
+    )
 
 
 @pytest.mark.usefixtures("_write_spotify_cache", "setup_exchange_code_success")
-def test_exchange_code_clears_cached_login_when_cache_exists(
+def test_exchange_code_preserves_cached_login_when_cache_exists(
     auth_manager: SpotifyAuthManager,
     spotify_cache_path: Path,
 ) -> None:
-    assert spotify_cache_path.exists()
+    cached_login = spotify_cache_path.read_text(encoding="utf-8")
 
     asyncio.run(auth_manager.exchange_code("code"))
 
-    assert not spotify_cache_path.exists()
+    assert spotify_cache_path.read_text(encoding="utf-8") == cached_login
 
 
 @pytest.mark.asyncio

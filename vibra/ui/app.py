@@ -1,6 +1,7 @@
 import asyncio
 
 import streamlit as st
+from spotipy import SpotifyException
 
 from vibra.domain import OAuthToken
 from vibra.injections import container
@@ -17,31 +18,44 @@ from .components import (
     render_sync_library_section,
 )
 from .config import (
+    clear_session,
     configure_page,
     initialize_session_state,
     inject_custom_css,
 )
 
 
-def start_session(token: OAuthToken) -> None:
+def start_session(token: OAuthToken) -> bool:
     """Store the token and the Spotify user it belongs to in the session."""
-    st.session_state.authenticated = True
-    st.session_state.access_token = token.access_token
     client = container.infrastructure.spotify_client(access_token=token.access_token)
-    st.session_state.user = asyncio.run(client.current_user())
+    try:
+        user = asyncio.run(client.current_user())
+    except SpotifyException:
+        st.error("Could not verify your Spotify login. Please connect again.")
+        return False
+    if user.id != Settings.VIBRA_SPOTIFY_ACCOUNT_ID:
+        st.error(
+            "Please connect with the configured Spotify account for this Vibra instance."
+        )
+        return False
+    st.session_state.access_token = token.access_token
+    st.session_state.user = user
+    return True
 
 
 def authenticate_with_code(code: str) -> None:
     """Authenticate with Spotify using the authorization code."""
+    clear_session()
     with st.spinner("🔐 Authenticating with Spotify..."):
         auth_manager = container.infrastructure.spotify_auth_manager()
         token = asyncio.run(auth_manager.exchange_code(code))
-        if token:
-            start_session(token)
+        if token is None:
+            st.error("❌ Authentication failed. Please try again.")
+        elif start_session(token):
+            auth_manager.cache_token(token)
             st.query_params.clear()
             st.rerun()
-        else:
-            st.error("❌ Authentication failed. Please try again.")
+        del st.query_params["code"]
 
 
 def restore_cached_session() -> None:
@@ -86,6 +100,12 @@ def app() -> None:
     inject_custom_css()
     initialize_session_state()
 
+    if not Settings.VIBRA_SPOTIFY_ACCOUNT_ID:
+        st.error(
+            "Set VIBRA_SPOTIFY_ACCOUNT_ID in .env to your Spotify account ID, then restart Vibra."
+        )
+        return
+
     try:
         Settings.CACHE_PATH.mkdir(parents=True, exist_ok=True)
     except Exception as e:  # noqa: BLE001
@@ -104,18 +124,17 @@ def app() -> None:
         return
 
     code = st.query_params.get("code")
-    if code and not st.session_state.authenticated:
+    if code:
         authenticate_with_code(code)
-
-    if not st.session_state.authenticated:
+    elif not st.session_state.user:
         restore_cached_session()
 
     # Render sidebar (pass user if authenticated)
-    user = st.session_state.user if st.session_state.authenticated else None
+    user = st.session_state.user
     render_sidebar(user)
 
     # Main content
-    if st.session_state.authenticated and user:
+    if user:
         render_authenticated_view()
     else:
         render_unauthenticated_view()

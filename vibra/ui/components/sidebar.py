@@ -2,6 +2,7 @@ import streamlit as st
 
 from vibra.domain import SpotifyUser
 from vibra.injections import container
+from vibra.ui.config import clear_session
 
 DEFAULT_AVATAR = "https://i.scdn.co/image/ab6775700000ee8555c25988a6ac314394d3fbf5"
 
@@ -70,10 +71,7 @@ def _render_sidebar_profile(user: SpotifyUser) -> None:
     # Disconnect button
     st.markdown('<div class="disconnect-btn">', unsafe_allow_html=True)
     if st.button("🚪 Disconnect", use_container_width=True):
-        st.session_state.authenticated = False
-        st.session_state.access_token = None
-        st.session_state.user = None
-
+        clear_session()
         container.infrastructure.spotify_auth_manager().clear_cache()
 
         st.rerun()
