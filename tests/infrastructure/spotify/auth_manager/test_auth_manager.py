@@ -7,7 +7,7 @@ from vibra.infrastructure import SpotifyAuthManager
 
 
 @pytest.mark.usefixtures("setup_get_auth_url")
-def test_auth_manager_get_auth_url(
+def test_get_auth_url_returns_authorize_url_when_oauth_provides_it(
     auth_manager: SpotifyAuthManager,
     mock_oauth_instance: MagicMock,
 ) -> None:
@@ -19,7 +19,7 @@ def test_auth_manager_get_auth_url(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_exchange_code_success")
-async def test_exchange_code_success(
+async def test_exchange_code_returns_token_when_spotify_accepts_code(
     auth_manager: SpotifyAuthManager,
     mock_oauth_instance: MagicMock,
 ) -> None:
@@ -31,7 +31,7 @@ async def test_exchange_code_success(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_exchange_code_failure")
-async def test_exchange_code_failure(
+async def test_exchange_code_returns_none_when_spotify_rejects_code(
     auth_manager: SpotifyAuthManager,
 ) -> None:
     token = await auth_manager.exchange_code("code_fail")
@@ -40,7 +40,7 @@ async def test_exchange_code_failure(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_refresh_success")
-async def test_refresh_success(
+async def test_refresh_returns_new_token_when_spotify_accepts_refresh_token(
     auth_manager: SpotifyAuthManager,
     mock_oauth_instance: MagicMock,
 ) -> None:
@@ -52,7 +52,7 @@ async def test_refresh_success(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_refresh_failure")
-async def test_refresh_failure(
+async def test_refresh_returns_none_when_spotify_rejects_refresh_token(
     auth_manager: SpotifyAuthManager,
 ) -> None:
     token = await auth_manager.refresh("refresh_code_fail")
@@ -61,7 +61,7 @@ async def test_refresh_failure(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_cached_token_missing")
-async def test_cached_token_missing(
+async def test_cached_token_returns_none_when_cache_is_empty(
     auth_manager: SpotifyAuthManager,
 ) -> None:
     token = await auth_manager.cached_token()
@@ -70,7 +70,7 @@ async def test_cached_token_missing(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_cached_token_valid")
-async def test_cached_token_valid(
+async def test_cached_token_returns_token_when_cached_token_is_valid(
     auth_manager: SpotifyAuthManager,
     mock_oauth_instance: MagicMock,
 ) -> None:

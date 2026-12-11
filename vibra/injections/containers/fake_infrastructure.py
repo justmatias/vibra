@@ -1,5 +1,3 @@
-"""Test infrastructure dependency providers using in-memory fakes."""
-
 import uuid
 
 import chromadb
@@ -24,7 +22,7 @@ class TestInfrastructureContainer(containers.DeclarativeContainer):
     resolving a service to inject test-specific state.
     """
 
-    __test__ = False  # prevent pytest from collecting this as a test class
+    __test__ = False  # Prevent pytest from collecting this class where tests import it.
 
     # Mirrors InfrastructureContainer so UI code can set the Spotify token on
     # either container; the fakes ignore it.

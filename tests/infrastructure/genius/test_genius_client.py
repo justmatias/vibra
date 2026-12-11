@@ -5,7 +5,7 @@ from vibra.infrastructure import GeniusClient
 
 @pytest.mark.asyncio
 @pytest.mark.vcr
-async def test_fetch_lyrics(
+async def test_fetch_returns_lyrics_when_song_matches(
     genius_client: GeniusClient,
     song_search_query: tuple[str, str],
 ) -> None:

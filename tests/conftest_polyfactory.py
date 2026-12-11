@@ -1,9 +1,3 @@
-"""Polyfactory fixtures for test data generation.
-
-This module contains all polyfactory factory fixtures used across the test suite.
-It is registered as a pytest plugin in conftest.py.
-"""
-
 from polyfactory.factories.pydantic_factory import ModelFactory
 from polyfactory.pytest_plugin import register_fixture
 

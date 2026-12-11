@@ -7,13 +7,15 @@ from vibra.services import TrackAnalysisService
 
 
 @pytest.mark.asyncio
-async def test_analyze_track_returns_vibe_description(
+async def test_analyze_track_returns_vibe_description_when_llm_succeeds(
     track_analysis_service: TrackAnalysisService,
     sample_saved_track: SavedTrack,
     sample_lyrics: str,
     llm_client: FakeLLMClient,
 ) -> None:
-    result = await track_analysis_service.analyze_track(sample_saved_track, sample_lyrics)
+    result = await track_analysis_service.analyze_track(
+        sample_saved_track, sample_lyrics
+    )
 
     assert result == llm_client.response
     assert isinstance(result, str)
@@ -21,7 +23,7 @@ async def test_analyze_track_returns_vibe_description(
 
 
 @pytest.mark.asyncio
-async def test_analyze_track_builds_prompt_with_track_metadata(
+async def test_analyze_track_includes_metadata_when_building_prompt(
     track_analysis_service: TrackAnalysisService,
     sample_saved_track: SavedTrack,
     simple_lyrics: str,
@@ -37,7 +39,7 @@ async def test_analyze_track_builds_prompt_with_track_metadata(
 
 
 @pytest.mark.asyncio
-async def test_analyze_track_returns_none_on_llm_error(
+async def test_analyze_track_returns_none_when_llm_errors(
     failing_track_analysis_service: TrackAnalysisService,
     sample_saved_track: SavedTrack,
     simple_lyrics: str,
@@ -56,13 +58,15 @@ async def test_analyze_track_logs_failure_reason_when_llm_errors(
     simple_lyrics: str,
     capture_logs: list[str],
 ) -> None:
-    await failing_track_analysis_service.analyze_track(sample_saved_track, simple_lyrics)
+    await failing_track_analysis_service.analyze_track(
+        sample_saved_track, simple_lyrics
+    )
 
     assert any("LLM unavailable" in line for line in capture_logs)
 
 
 @pytest.mark.asyncio
-async def test_analyze_track_includes_genre_in_prompt(
+async def test_analyze_track_includes_genre_when_track_has_artist_genres(
     track_analysis_service: TrackAnalysisService,
     spotify_artist_factory: ModelFactory[SpotifyArtist],
     spotify_track_factory: ModelFactory[SpotifyTrack],

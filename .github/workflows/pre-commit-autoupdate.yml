@@ -25,9 +25,28 @@ jobs:
           python-version: '3.13'
       - name: Update pre-commit hooks and rule sources
         run: |
-          uv run --locked pre-commit autoupdate
+          uv run --locked python -c '
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          import yaml
+
+          config = yaml.safe_load(Path(".pre-commit-config.yaml").read_text(encoding="utf-8"))
+          excluded_repositories = {"local", "meta", "https://github.com/justmatias/rulepack"}
+          repository_options = []
+          for entry in config["repos"]:
+              repository = entry["repo"]
+              if repository not in excluded_repositories:
+                  repository_options.extend(["--repo", repository])
+          if repository_options:
+              subprocess.run(
+                  [sys.executable, "-m", "pre_commit", "autoupdate", *repository_options],
+                  check=True,
+              )
+          '
           uv run --locked pre-commit run hookpin --all-files || uv run --locked pre-commit run hookpin --all-files
-          uvx rulepack@0.22.0 packs upgrade
+          uvx rulepack@0.29.1 packs upgrade
       - name: Prepare maintenance patch
         id: patch
         env:

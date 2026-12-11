@@ -1,5 +1,3 @@
-"""Fixtures for track analysis service tests."""
-
 import pytest
 from polyfactory.factories.pydantic_factory import ModelFactory
 

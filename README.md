@@ -128,7 +128,9 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Rule checks
 
-Pull request CI runs the full Rulepack check with the mstack Python and testing packs pinned in `.rulepack.toml` and `rulepack.lock`. Run the same check locally with `uvx rulepack@0.22.0 lint`.
+Pull request CI runs the full Rulepack check with the mstack Python and testing packs pinned in `.rulepack.toml` and `rulepack.lock`. Run the same check locally with `uvx rulepack@0.29.1 lint`.
+
+Update the Rulepack release pins in the lint workflow, weekly maintenance workflow, and pre-commit config together. The hook updater leaves the Rulepack pin in place.
 
 The weekly CI maintenance workflow checks for newer mstack releases. See [CI maintenance](CONTRIBUTING.md#ci-maintenance) for how it proposes the updates.
 

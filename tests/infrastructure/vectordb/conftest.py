@@ -20,6 +20,18 @@ def vectordb_repository() -> VectorDBRepository:
 
 
 @pytest.fixture
+def enriched_track(
+    enriched_track_factory: ModelFactory[EnrichedTrack],
+    saved_track_factory: ModelFactory[SavedTrack],
+) -> EnrichedTrack:
+    return enriched_track_factory.build(
+        track=saved_track_factory.build(),
+        vibe_description="Melancholic indie rock with nostalgic themes",
+        lyrics="Some lyrics",
+    )
+
+
+@pytest.fixture
 def enriched_track_with_vibe(
     enriched_track_factory: ModelFactory[EnrichedTrack],
     saved_track_factory: ModelFactory[SavedTrack],
