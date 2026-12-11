@@ -19,7 +19,7 @@ class StubEmbeddingFunction(EmbeddingFunction[list[str]]):
     def name() -> str:
         return "stub"
 
-    def get_config(self) -> dict[str, object]:  # pylint: disable=no-self-use
+    def get_config(self) -> dict[str, object]:
         return {}
 
     @staticmethod
@@ -27,12 +27,12 @@ class StubEmbeddingFunction(EmbeddingFunction[list[str]]):
         _ = config
         return StubEmbeddingFunction()
 
-    def __call__(self, input: list[str]) -> Embeddings:  # pylint: disable=redefined-builtin
+    def __call__(self, input: list[str]) -> Embeddings:
         return [self._embed(text) for text in input]
 
     @staticmethod
     def _embed(text: str) -> list[float]:
-        digest = hashlib.sha256(text.encode()).digest()  # 32 bytes
+        digest = hashlib.sha256(text.encode()).digest()
         tiled = (digest * (StubEmbeddingFunction.DIM // 32 + 1))[
             : StubEmbeddingFunction.DIM
         ]

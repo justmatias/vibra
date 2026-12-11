@@ -22,7 +22,7 @@ class TestInfrastructureContainer(containers.DeclarativeContainer):
     resolving a service to inject test-specific state.
     """
 
-    __test__ = False  # Prevent pytest from collecting this class where tests import it.
+    __test__ = False
 
     spotify_client = providers.Singleton(FakeSpotifyClient)
     spotify_auth_manager = providers.Singleton(SpotifyAuthManager)

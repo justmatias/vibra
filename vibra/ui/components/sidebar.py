@@ -8,12 +8,10 @@ DEFAULT_AVATAR = "https://i.scdn.co/image/ab6775700000ee8555c25988a6ac314394d3fb
 
 
 def render_sidebar(user: SpotifyUser | None = None) -> None:
-    """Render the sidebar with optional user profile and how-it-works guide."""
     with st.sidebar:
         st.markdown("### 🎵 Vibra")
         st.markdown("---")
 
-        # Show profile + disconnect if authenticated
         if user:
             _render_sidebar_profile(user)
             st.markdown("---")
@@ -53,7 +51,6 @@ def render_sidebar(user: SpotifyUser | None = None) -> None:
 
 
 def _render_sidebar_profile(user: SpotifyUser) -> None:
-    """Render a compact user profile inside the sidebar with disconnect button."""
     avatar_url = user.image_url or DEFAULT_AVATAR
 
     st.markdown(
@@ -68,7 +65,6 @@ def _render_sidebar_profile(user: SpotifyUser) -> None:
         unsafe_allow_html=True,
     )
 
-    # Disconnect button
     st.markdown('<div class="disconnect-btn">', unsafe_allow_html=True)
     if st.button("🚪 Disconnect", use_container_width=True):
         clear_session()

@@ -12,7 +12,6 @@ from vibra.domain import (
 )
 
 
-# Domain: Track factories
 @register_fixture(name="spotify_artist_factory")
 class SpotifyArtistFactory(ModelFactory[SpotifyArtist]): ...
 
@@ -30,13 +29,11 @@ class SpotifyTrackFactory(ModelFactory[SpotifyTrack]):
 class SavedTrackFactory(ModelFactory[SavedTrack]): ...
 
 
-# Domain: User factories
 @register_fixture(name="spotify_user_factory")
 class SpotifyUserFactory(ModelFactory[SpotifyUser]):
     __random_seed__ = 123
 
 
-# Services: Domain model factories
 @register_fixture(name="sync_progress_factory")
 class SyncProgressFactory(ModelFactory[SyncProgress]): ...
 

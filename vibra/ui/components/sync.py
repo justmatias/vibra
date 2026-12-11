@@ -8,11 +8,6 @@ from vibra.injections import container
 
 
 def render_sync_library_section(access_token: str) -> None:
-    """Render the sync library section with inline slider and button.
-
-    Args:
-        access_token: Spotify access token for authentication.
-    """
     col_slider, col_btn = st.columns([3, 1])
     with col_slider:
         track_limit = st.slider(
@@ -77,18 +72,11 @@ def _render_sync_summary(
     summary_container: st.delta_generator.DeltaGenerator,
     enriched_tracks: list[EnrichedTrack],
 ) -> None:
-    """Render the sync summary with metrics and styled track list.
-
-    Args:
-        summary_container: Streamlit container to render into.
-        enriched_tracks: List of enriched tracks to display.
-    """
     with summary_container:
         tracks_with_lyrics = sum(1 for t in enriched_tracks if t.has_lyrics)
         tracks_with_vibes = sum(1 for t in enriched_tracks if t.vibe_description)
         total = len(enriched_tracks)
 
-        # Stats row
         col1, col2, col3 = st.columns(3)
         with col1:
             st.metric("🎵 Total Synced", total)
@@ -97,14 +85,12 @@ def _render_sync_summary(
         with col3:
             st.metric("🎭 With Vibes", f"{tracks_with_vibes}/{total}")
 
-        # Track list
         with st.expander(
             f"🎵 View Synced Tracks ({min(10, total)} shown)", expanded=True
         ):
             for i, enriched in enumerate(enriched_tracks[:10], start=1):
                 track = enriched.track.track
 
-                # Build badge HTML
                 if enriched.has_lyrics:
                     badge = f'<span class="track-badge lyrics">✅ Lyrics ({len(enriched.lyrics)} chars)</span>'
                 else:

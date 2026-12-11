@@ -2,7 +2,6 @@ import streamlit as st
 
 
 def render_hero_section() -> None:
-    """Render the hero section with animated title and description."""
     st.markdown(
         """
         <div class="hero-section">
@@ -20,7 +19,6 @@ def render_hero_section() -> None:
 
 
 def render_features() -> None:
-    """Render the features section with animated cards."""
     st.markdown(
         """
         <div class="feature-grid">
@@ -55,7 +53,6 @@ def render_features() -> None:
 
 
 def render_login_button(auth_url: str) -> None:
-    """Render the Spotify login button."""
     st.markdown(
         f"""
         <div style="text-align: center; margin: 2rem 0;">

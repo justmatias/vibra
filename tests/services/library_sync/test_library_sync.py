@@ -49,11 +49,9 @@ async def test_sync_library_enriches_all_tracks_when_none_are_indexed(
 async def test_sync_library_skips_enrichment_when_tracks_are_already_indexed(
     library_sync_service: LibrarySyncService,
 ) -> None:
-    # First sync indexes everything.
     async for _ in library_sync_service.sync_library(limit=3):
         pass
 
-    # Second sync — all tracks already indexed, none yielded as EnrichedTrack.
     results = [item async for item in library_sync_service.sync_library(limit=3)]
 
     assert len([r for r in results if isinstance(r, SyncProgress)]) == 3

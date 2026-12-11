@@ -1,4 +1,3 @@
-# pylint: disable=protected-access
 import pytest
 
 from vibra.infrastructure import LLMClient
@@ -45,6 +44,5 @@ async def test_generate_returns_unpadded_text_when_asked_to_say_hello(
 async def test_generate_raises_runtime_error_when_api_errors(
     llm_client_with_api_error: LLMClient,
 ) -> None:
-    """Test that generate properly wraps API errors."""
     with pytest.raises(RuntimeError, match="Failed to generate text"):
         await llm_client_with_api_error.generate("test prompt")

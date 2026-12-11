@@ -1,4 +1,3 @@
-# pylint: disable=line-too-long
 import asyncio
 import uuid
 
@@ -81,7 +80,6 @@ def enriched_tracks_for_search(
     enriched_track_factory: ModelFactory[EnrichedTrack],
     saved_track_factory: ModelFactory[SavedTrack],
 ) -> list[EnrichedTrack]:
-    """Fixture with diverse vibe descriptions for search testing."""
     return [
         enriched_track_factory.build(
             track=saved_track_factory.build(),

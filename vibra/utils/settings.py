@@ -24,7 +24,6 @@ class AppSettings(BaseSettings):
 
     ENVIRONMENT: Literal["testing", "production"] = "testing"
 
-    # Spotify API Configuration
     SPOTIFY_CLIENT_ID: str = Field(description="Spotify API Client ID")
     SPOTIFY_CLIENT_SECRET: str = Field(
         description="Spotify API Client Secret",
@@ -42,10 +41,8 @@ class AppSettings(BaseSettings):
         description="Spotify user ID allowed to access this local Vibra instance",
     )
 
-    # Genius API Configuration
     GENIUS_API_KEY: str = Field(description="Genius API Key")
 
-    # Application Paths
     DATA_DIR: Path = Field(
         default=Path("./data"),
         description="Directory for storing application data",
@@ -84,12 +81,10 @@ class AppSettings(BaseSettings):
 
     @property
     def CHROMADB_PATH(self) -> Path:
-        """Path to ChromaDB persistent storage."""
         return self.ACCOUNT_DATA_DIR / "chromadb"
 
     @property
     def CACHE_PATH(self) -> Path:
-        """Path to cache directory."""
         return self.ACCOUNT_DATA_DIR / "cache"
 
 
