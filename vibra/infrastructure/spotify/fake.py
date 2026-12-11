@@ -1,11 +1,12 @@
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field
 
 from vibra.domain import SavedTrack, SpotifyArtist, SpotifyUser
 
 
 @dataclass
 class FakeSpotifyClient:
+    access_token: InitVar[str | None] = field(default=None, kw_only=True)
     tracks: list[SavedTrack] = field(default_factory=list)
     user: SpotifyUser = field(
         default_factory=lambda: SpotifyUser(

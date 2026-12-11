@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import AsyncIterator
 
 import streamlit as st
 
@@ -30,61 +31,59 @@ def render_sync_library_section(access_token: str) -> None:
     time_str = f"~{mins} min {rem} sec" if mins else f"~{rem} sec"
     st.caption(f"⚠️ Estimated time: {time_str} (~2 sec per song).")
 
-    # Show results from a previous sync (persisted across reruns for library refresh)
-    if not sync_clicked and st.session_state.get("last_sync_tracks"):
-        _render_sync_summary(st.container(), st.session_state.last_sync_tracks)
+    if not sync_clicked:
+        if st.session_state.get("last_sync_tracks"):
+            _render_sync_summary(st.container(), st.session_state.last_sync_tracks)
+        return
 
-    if sync_clicked:
-        # Configure container with access token
-        container.infrastructure.config.spotify.access_token.from_value(access_token)  # type: ignore[attr-defined]
+    spotify_client = container.infrastructure.spotify_client(access_token=access_token)
+    sync_service = container.services.library_sync_service(
+        track_fetch__music_library=spotify_client,
+    )
+    st.session_state.last_sync_tracks = asyncio.run(
+        _collect_synced_tracks(sync_service.sync_library(limit=track_limit))
+    )
+    st.rerun()
 
-        # Get service from container
-        sync_service = container.services.library_sync_service()
 
-        # Create progress containers
-        progress_bar = st.progress(0)
-        status_container = st.empty()
-
-        async def _consume() -> list[EnrichedTrack]:
-            tracks: list[EnrichedTrack] = []
-            async for item in sync_service.sync_library(limit=track_limit):
-                if isinstance(item, SyncProgress):
-                    progress_bar.progress(item.current / item.total)
-                    status_container.markdown(
-                        f"""
-                        <div class="track-card" style="margin: 0;">
-                            <div class="track-number">{item.current}/{item.total}</div>
-                            <div class="track-info">
-                                <div class="track-name">{item.song_title}</div>
-                                <div class="track-artist">{item.artist_name}</div>
-                            </div>
-                            <div class="track-badge lyrics">Processing…</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                elif isinstance(item, EnrichedTrack):
-                    tracks.append(item)
-            return tracks
-
-        enriched_tracks = asyncio.run(_consume())
-
-        # Persist results so the library section auto-refreshes via rerun
-        st.session_state.last_sync_tracks = enriched_tracks
-        st.rerun()
+async def _collect_synced_tracks(
+    sync_events: AsyncIterator[SyncProgress | EnrichedTrack],
+) -> list[EnrichedTrack]:
+    progress_bar = st.progress(0)
+    status_container = st.empty()
+    tracks: list[EnrichedTrack] = []
+    async for item in sync_events:
+        if isinstance(item, SyncProgress):
+            progress_bar.progress(item.current / item.total)
+            status_container.markdown(
+                f"""
+                <div class="track-card" style="margin: 0;">
+                    <div class="track-number">{item.current}/{item.total}</div>
+                    <div class="track-info">
+                        <div class="track-name">{item.song_title}</div>
+                        <div class="track-artist">{item.artist_name}</div>
+                    </div>
+                    <div class="track-badge lyrics">Processing…</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            tracks.append(item)
+    return tracks
 
 
 def _render_sync_summary(
-    container: st.delta_generator.DeltaGenerator,
+    summary_container: st.delta_generator.DeltaGenerator,
     enriched_tracks: list[EnrichedTrack],
 ) -> None:
     """Render the sync summary with metrics and styled track list.
 
     Args:
-        container: Streamlit container to render into.
+        summary_container: Streamlit container to render into.
         enriched_tracks: List of enriched tracks to display.
     """
-    with container:
+    with summary_container:
         tracks_with_lyrics = sum(1 for t in enriched_tracks if t.has_lyrics)
         tracks_with_vibes = sum(1 for t in enriched_tracks if t.vibe_description)
         total = len(enriched_tracks)
