@@ -1,6 +1,6 @@
 from .ports import LLMProvider, LyricsProvider, MusicLibrary, VectorStore
 from .search import SearchResult, SearchResults
-from .sync import EnrichedTrack, SyncProgress
+from .sync import EnrichedTrack, SyncProgress, SyncTrackResult
 from .track import (
     IndexedTrack,
     SavedTrack,
@@ -27,5 +27,6 @@ __all__ = [
     "SpotifyTrack",
     "SpotifyUser",
     "SyncProgress",
+    "SyncTrackResult",
     "VectorStore",
 ]

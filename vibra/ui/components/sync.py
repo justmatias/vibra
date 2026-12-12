@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 
 import streamlit as st
 
-from vibra.domain import EnrichedTrack, SyncProgress
+from vibra.domain import EnrichedTrack, SyncProgress, SyncTrackResult
 from vibra.injections import container
 
 
@@ -27,7 +27,7 @@ def render_sync_library_section(access_token: str) -> None:
     st.caption(f"⚠️ Estimated time: {time_str} (~2 sec per song).")
 
     if not sync_clicked:
-        if st.session_state.get("last_sync_tracks"):
+        if "last_sync_tracks" in st.session_state:
             _render_sync_summary(st.container(), st.session_state.last_sync_tracks)
         return
 
@@ -42,7 +42,7 @@ def render_sync_library_section(access_token: str) -> None:
 
 
 async def _collect_synced_tracks(
-    sync_events: AsyncIterator[SyncProgress | EnrichedTrack],
+    sync_events: AsyncIterator[SyncProgress | SyncTrackResult],
 ) -> list[EnrichedTrack]:
     progress_bar = st.progress(0)
     status_container = st.empty()
@@ -63,8 +63,8 @@ async def _collect_synced_tracks(
                 """,
                 unsafe_allow_html=True,
             )
-        else:
-            tracks.append(item)
+        elif item.indexed:
+            tracks.append(item.enriched_track)
     return tracks
 
 

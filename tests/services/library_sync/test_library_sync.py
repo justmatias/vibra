@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 import pytest
 
-from vibra.domain import EnrichedTrack, SavedTrack, SyncProgress
+from vibra.domain import EnrichedTrack, SavedTrack, SyncProgress, SyncTrackResult
 from vibra.injections import TestContainer
 from vibra.services import LibrarySyncService
 
@@ -14,7 +14,7 @@ async def test_sync_library_yields_progress_and_tracks_when_tracks_are_new(
     results = [item async for item in library_sync_service.sync_library(limit=3)]
 
     assert any(isinstance(r, SyncProgress) for r in results)
-    assert any(isinstance(r, EnrichedTrack) for r in results)
+    assert any(isinstance(r, SyncTrackResult) and r.indexed for r in results)
 
 
 @pytest.mark.asyncio
@@ -38,7 +38,9 @@ async def test_sync_library_enriches_all_tracks_when_none_are_indexed(
 ) -> None:
     results = [item async for item in library_sync_service.sync_library(limit=3)]
 
-    enriched_tracks = [r for r in results if isinstance(r, EnrichedTrack)]
+    enriched_tracks = [
+        r.enriched_track for r in results if isinstance(r, SyncTrackResult) and r.indexed
+    ]
 
     assert len(enriched_tracks) == 3
     assert all(t.has_lyrics for t in enriched_tracks)
@@ -55,25 +57,44 @@ async def test_sync_library_skips_enrichment_when_tracks_are_already_indexed(
     results = [item async for item in library_sync_service.sync_library(limit=3)]
 
     assert len([r for r in results if isinstance(r, SyncProgress)]) == 3
-    assert len([r for r in results if isinstance(r, EnrichedTrack)]) == 0
+    assert not any(isinstance(r, SyncTrackResult) for r in results)
 
 
 @pytest.mark.asyncio
-async def test_sync_library_skips_vibe_analysis_when_lyrics_are_missing(
+@pytest.mark.usefixtures("_configure_mixed_sync")
+async def test_sync_library_reports_new_additions_when_a_track_has_no_vibe(
+    *,
+    library_sync_service: LibrarySyncService,
     test_container: TestContainer,
     realistic_liked_songs: list[SavedTrack],
 ) -> None:
-    test_container.infrastructure.spotify_client().tracks = realistic_liked_songs
-    test_container.infrastructure.genius_client().lyrics = ""
-    service = test_container.services.library_sync_service()
+    collection = test_container.infrastructure.vectordb_repository().collection
+    indexed_track, skipped_track = realistic_liked_songs[:2]
+    assert collection.get(include=[])["ids"] == []
 
-    results = [item async for item in service.sync_library(limit=1)]
+    results = [item async for item in library_sync_service.sync_library(limit=2)]
+    outcomes = [result for result in results if isinstance(result, SyncTrackResult)]
 
-    enriched_tracks = [r for r in results if isinstance(r, EnrichedTrack)]
+    progress = [result.current for result in results if isinstance(result, SyncProgress)]
+    assert progress == [1, 2]
+    assert [result.enriched_track.track_id for result in outcomes if result.indexed] == [
+        indexed_track.track_id
+    ]
+    skipped = [result.enriched_track for result in outcomes if not result.indexed]
+    assert [track.track_id for track in skipped] == [skipped_track.track_id]
+    assert skipped[0].vibe_description is None
+    assert collection.get(include=[])["ids"] == [indexed_track.track_id]
 
-    assert len(enriched_tracks) == 1
-    assert not enriched_tracks[0].has_lyrics
-    assert enriched_tracks[0].vibe_description is None
+    rerun = [item async for item in library_sync_service.sync_library(limit=2)]
+
+    rerun_progress = [
+        result.current for result in rerun if isinstance(result, SyncProgress)
+    ]
+    assert rerun_progress == [1, 2]
+    assert not any(
+        isinstance(result, SyncTrackResult) and result.indexed for result in rerun
+    )
+    assert collection.get(include=[])["ids"] == [indexed_track.track_id]
 
 
 def test_enriched_track_matches_lyrics_flag_when_lyrics_vary(

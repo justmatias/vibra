@@ -2,7 +2,7 @@ from collections.abc import AsyncGenerator
 
 from pydantic import BaseModel, ConfigDict
 
-from vibra.domain import EnrichedTrack, SyncProgress, VectorStore
+from vibra.domain import SyncProgress, SyncTrackResult, VectorStore
 from vibra.utils import LogLevel, log
 
 from .enrichment import EnrichmentService
@@ -18,7 +18,7 @@ class LibrarySyncService(BaseModel):
 
     async def sync_library(
         self, limit: int = 20
-    ) -> AsyncGenerator[SyncProgress | EnrichedTrack, None]:
+    ) -> AsyncGenerator[SyncProgress | SyncTrackResult, None]:
         log(f"Starting library sync (limit={limit})...", LogLevel.INFO)
 
         tracks = await self.track_fetch.fetch(limit)
@@ -44,7 +44,9 @@ class LibrarySyncService(BaseModel):
                 continue
 
             enriched = await self.enrichment.enrich(saved_track)
-            await self.store.add(enriched)
-            yield enriched
+            indexed = await self.store.add(enriched)
+            if indexed:
+                indexed_ids.add(enriched.track_id)
+            yield SyncTrackResult(enriched_track=enriched, indexed=indexed)
 
         log("Library sync completed.", LogLevel.INFO)
