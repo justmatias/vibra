@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vibra"
-version = "1.0.4"
+version = "1.0.5"
 description = "Vibra is a LLM-powered search engine application that allows you to search your personal Spotify liked songs library using natural language abstract descriptions"
 readme = "README.md"
 license = { text = "MIT" }
