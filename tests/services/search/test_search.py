@@ -24,6 +24,7 @@ async def test_search_by_vibe_returns_scores_in_range_when_tracks_match(
 ) -> None:
     result = await search_service.search_by_vibe("test query", n_results=10)
 
+    assert result.has_results
     for search_result in result.results:
         assert 0.0 <= search_result.similarity_score <= 1.0
 

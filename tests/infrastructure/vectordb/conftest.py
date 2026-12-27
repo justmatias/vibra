@@ -121,3 +121,15 @@ def _populate_with_search_tracks(
     enriched_tracks_for_search: list[EnrichedTrack],
 ) -> None:
     asyncio.run(vectordb_repository.add_many(enriched_tracks_for_search))
+
+
+@pytest.fixture(
+    params=[
+        (-4.77e-07, 0.0, 1.0),
+        (0.0, 0.0, 1.0),
+        (1.0, 1.0, 0.0),
+        (2.0, 2.0, 0.0),
+    ]
+)
+def cosine_distance_case(request: pytest.FixtureRequest) -> tuple[float, float, float]:
+    return request.param  # type: ignore[no-any-return]
