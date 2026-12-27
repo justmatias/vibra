@@ -78,7 +78,40 @@ def test_chroma_query_to_results_normalizes_score_when_distance_is_present() -> 
     }
     results = chroma_query_to_results("q", raw)
 
+    assert results.has_results
     assert 0.0 <= results.results[0].similarity_score <= 1.0
+
+
+def test_chroma_query_to_results_clamps_score_when_cosine_distance_is_at_bounds(
+    cosine_distance_case: tuple[float, float, float],
+) -> None:
+    raw_distance, expected_distance, expected_score = cosine_distance_case
+    raw: dict[str, list] = {
+        "ids": [["t1"]],
+        "documents": [["vibe"]],
+        "metadatas": [
+            [
+                {
+                    "track_name": "S",
+                    "artist_names": "A",
+                    "album_name": "Al",
+                    "popularity": 50,
+                    "spotify_url": "",
+                    "genres": "",
+                }
+            ]
+        ],
+        "distances": [[raw_distance]],
+    }
+
+    results = chroma_query_to_results("q", raw)
+
+    assert results.has_results
+    mapped = results.results[0]
+    assert mapped.distance == pytest.approx(expected_distance)
+    assert mapped.similarity_score == pytest.approx(expected_score)
+    assert 0.0 <= mapped.similarity_score <= 1.0
+    assert 0.0 <= mapped.similarity_score * 100 <= 100.0
 
 
 def test_chroma_query_to_results_returns_no_matches_when_rows_are_empty() -> None:

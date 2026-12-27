@@ -43,7 +43,7 @@ def chroma_query_to_results(query: str, raw: dict[str, list]) -> SearchResults:
         SearchResult.model_validate({
             "track_id": ids[i],
             "vibe_description": documents[i],
-            "distance": distances[i],
+            "distance": max(0.0, distances[i]),
             **metadatas[i],
         })
         for i in range(len(ids))
