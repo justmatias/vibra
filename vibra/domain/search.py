@@ -16,8 +16,8 @@ class SearchResult(BaseModel):
 
     @property
     def similarity_score(self) -> float:
-        """Similarity score computed from distance (0-1, higher is better)."""
-        return 1 - self.distance
+        """Similarity score computed from cosine distance (0-1, higher is better)."""
+        return max(0.0, 1.0 - self.distance)
 
 
 class SearchResults(BaseModel):
