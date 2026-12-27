@@ -1,7 +1,6 @@
 from dependency_injector import containers, providers
 
 from vibra.services import (
-    EnrichmentService,
     LibraryService,
     LibrarySyncService,
     SearchService,
@@ -23,16 +22,11 @@ class ServicesContainer(containers.DeclarativeContainer):
         music_library=infrastructure.spotify_client,
     )
 
-    enrichment_service = providers.Factory(
-        EnrichmentService,
-        lyrics=infrastructure.genius_client,
-        analyzer=track_analysis_service,
-    )
-
     library_sync_service = providers.Factory(
         LibrarySyncService,
         track_fetch=track_fetch_service,
-        enrichment=enrichment_service,
+        lyrics=infrastructure.genius_client,
+        analyzer=track_analysis_service,
         store=infrastructure.vectordb_repository,
     )
 
